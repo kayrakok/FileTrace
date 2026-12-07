@@ -33,12 +33,19 @@ jobs:
         run: dotnet build FileTrace.slnx -c Release
 
       - name: Unit tests
-        run: dotnet test --project tests/FileTrace.Tests -c Release --no-build --report-trx --results-directory TestResults/unit
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force TestResults | Out-Null
+          dotnet test --project tests/FileTrace.Tests -c Release --no-build 2>&1 | Tee-Object TestResults/unit-tests.txt
+          if ($LASTEXITCODE -ne 0) { throw "unit tests failed" }
 
       - name: Integration tests (real NTFS / FAT32 virtual disks)
         env:
           FILETRACE_IT: "1"
-        run: dotnet test --project tests/FileTrace.IntegrationTests -c Release --no-build --report-trx --results-directory TestResults/integration
+        shell: pwsh
+        run: |
+          dotnet test --project tests/FileTrace.IntegrationTests -c Release --no-build 2>&1 | Tee-Object TestResults/integration-tests.txt
+          if ($LASTEXITCODE -ne 0) { throw "integration tests failed" }
 
       - name: Demo data from the real engine
         shell: pwsh
