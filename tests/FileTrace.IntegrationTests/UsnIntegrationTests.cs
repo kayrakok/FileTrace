@@ -167,7 +167,6 @@ public class UsnIntegrationTests
         Requires.RealDisks();
         using var disk = VirtualDisk.Create("ntfs", Label, sizeMb: 512);
         // Smallest practical journal so a few thousand operations overwrite the start.
-        VirtualDisk.Run("fsutil.exe", $"usn deletejournal /d {disk.Letter}:");
         VirtualDisk.Run("fsutil.exe", $"usn createjournal m=0x100000 a=0x80000 {disk.Letter}:");
         using var host = new EngineHost(Label);
         host.Start();

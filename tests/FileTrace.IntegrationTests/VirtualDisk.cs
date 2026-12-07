@@ -24,7 +24,6 @@ public sealed class VirtualDisk : IDisposable
     {
         var file = Path.Combine(Path.GetTempPath(), $"ft-it-{label}-{Guid.NewGuid():N}.vhdx");
         var d = new VirtualDisk(file, fileSystem, label);
-        d.Letter = FreeLetter();
         DiskPart($"""
             create vdisk file="{file}" maximum={sizeMb} type=expandable
             select vdisk file="{file}"
@@ -32,8 +31,11 @@ public sealed class VirtualDisk : IDisposable
             convert mbr
             create partition primary
             format fs={fileSystem} label="{label}" quick
-            assign letter={d.Letter}
+            assign
             """);
+        // Let Windows pick the letter: a letter that looks free may still be reserved by the mount manager.
+        WaitUntil(() => d.FindVolumeLetter() is not null, 20_000, $"volume {label} did not get a letter");
+        d.Letter = d.FindVolumeLetter()!.Value;
         d.Attached = true;
         WaitUntil(() => Directory.Exists(d.Root), 20_000, $"{d.Root} did not appear");
         return d;

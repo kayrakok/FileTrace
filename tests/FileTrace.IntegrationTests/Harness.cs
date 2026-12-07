@@ -39,13 +39,15 @@ public sealed class EngineHost : IDisposable
         Paths = new AppPaths(DataFolder);
         (settings ?? new EngineSettings()).Save(Paths.SettingsFile);
         Db = TraceDatabase.Open(Paths.DatabasePath);
+        Current = this;
     }
 
     public TraceQueries Q => new(Db);
 
     public TrackingEngine Start(bool waitReady = true)
     {
-        Engine = new TrackingEngine(new WindowsPlatform(), Paths, Db, new FileTrace.Core.Logging.FileLog(Paths.LogFolder, "it"),
+        Engine = new TrackingEngine(new WindowsPlatform(), Paths, Db,
+            new FileTrace.Core.Logging.FileLog(Paths.LogFolder, "it", FileTrace.Core.Logging.LogLevel.Debug, redactPaths: false),
             new EngineOptions
             {
                 HostKind = "test",
@@ -76,6 +78,37 @@ public sealed class EngineHost : IDisposable
 
     public List<FileEventRecord> Events(long fileId) => Q.GetEvents(new EventQuery { FileId = fileId, Limit = 500, Ascending = true });
 
+    public static EngineHost? Current { get; private set; }
+
+    /// <summary>Everything needed to understand a failure on a CI machine.</summary>
+    public string Diagnostics()
+    {
+        var sb = new System.Text.StringBuilder();
+        try
+        {
+            foreach (var v in Q.GetVolumes())
+                sb.AppendLine($"VOL {v.Id} {v.MountPoint} '{v.Label}' {v.FileSystem} conn={v.IsConnected} mode={v.TrackingMode} status={v.Status} detail={v.StatusDetail} journal={v.JournalId} next={v.NextUsn} dirs={v.DirsReady}");
+            foreach (var e in Q.GetEvents(new EventQuery { Limit = 40 }))
+                sb.AppendLine($"EV {e.Time:HH:mm:ss.fff} {e.Kind} {e.Source} old={e.OldPath} new={e.NewPath} file={e.FileId}");
+            foreach (var f in Q.Search(new SearchQuery { Limit = 40 }).Items)
+                sb.AppendLine($"FILE {f.Id} {f.RelativePath} {f.State}");
+            foreach (var g in Q.GetGaps(limit: 20)) sb.AppendLine($"GAP {g.VolumeId} {g.Reason} {g.Detail}");
+        }
+        catch (Exception ex) { sb.AppendLine("query failed: " + ex.Message); }
+        try
+        {
+            foreach (var log in Directory.GetFiles(Paths.LogFolder))
+            {
+                using var fs = new FileStream(log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                var lines = new StreamReader(fs).ReadToEnd().Split('\n');
+                sb.AppendLine("LOG " + Path.GetFileName(log));
+                foreach (var l in lines.TakeLast(60)) sb.AppendLine("  " + l.TrimEnd());
+            }
+        }
+        catch (Exception ex) { sb.AppendLine("log read failed: " + ex.Message); }
+        return sb.ToString();
+    }
+
     public static void WaitFor(Func<bool> condition, int timeoutMs = 20_000, string what = "condition")
     {
         var sw = Stopwatch.StartNew();
@@ -85,11 +118,14 @@ public sealed class EngineHost : IDisposable
             try { if (condition()) return; } catch (Exception ex) { last = ex; }
             Thread.Sleep(100);
         }
-        throw new TimeoutException($"Timed out waiting for {what}" + (last is null ? "" : $": {last.Message}"));
+        Thread.Sleep(1000); // let the log writer flush
+        throw new TimeoutException($"Timed out waiting for {what}" + (last is null ? "" : $": {last.Message}") +
+            Environment.NewLine + Current?.Diagnostics());
     }
 
     public void Dispose()
     {
+        if (Current == this) Current = null;
         Stop();
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         if (!_keep) try { Directory.Delete(DataFolder, true); } catch { }
