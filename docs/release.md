@@ -3,16 +3,16 @@
 1. `Directory.Build.props` içindeki `<Version>` değerini güncelleyin.
 2. `CHANGELOG.md` dosyasına yeni sürüm bölümünü ekleyin.
 3. Değişiklikleri gönderin ve CI'ın yeşil olduğunu doğrulayın.
-4. Etiket oluşturun ve gönderin **ya da** GitHub'da **Actions → Release → Run workflow** ile sürüm adını
-   (ör. `v1.0.1`) girin; bu durumda etiketi iş akışı kendisi oluşturur:
+4. Etiket oluşturun ve gönderin **ya da** GitHub'da **Actions → CI → Run workflow** ile "release" alanına
+   sürüm adını (ör. `v1.0.1`) girin; bu durumda etiketi iş akışı kendisi oluşturur:
 
    ```bash
    git tag v1.0.1
    git push origin v1.0.1
    ```
 
-5. `.github/workflows/release.yml` tam CI hattını (testler dahil) etiket sürümüyle çalıştırır ve şu dosyalarla bir
-   GitHub Release oluşturur:
+5. `.github/workflows/ci.yml` tam hattı (testler dahil) bu sürüm numarasıyla çalıştırır; her şey geçerse son iş
+   (`release`) şu dosyalarla bir GitHub Release oluşturur:
    - `FileTrace-1.0.1-win-x64-setup.exe`
    - `FileTrace-1.0.1-win-x64-portable.zip`
    - `SHA256SUMS.txt`

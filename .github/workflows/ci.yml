@@ -1,19 +1,24 @@
 name: CI
 
+# Every push is built and tested on Windows. A version tag (v1.2.3), or "Run workflow" with a release
+# version, additionally publishes a GitHub release with the installer, the portable ZIP and checksums.
 on:
   push:
     branches: ["**"]
-    tags-ignore: ["v*"]
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
-  workflow_call:
     inputs:
-      version:
+      release:
+        description: "Publish a release with this version tag, e.g. v1.0.0 (leave empty to only build and test)"
         type: string
         required: false
 
 permissions:
   contents: read
+
+env:
+  RELEASE_TAG: ${{ inputs.release || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || '' }}
 
 jobs:
   build:
@@ -62,7 +67,7 @@ jobs:
         shell: pwsh
         run: |
           if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
-          $v = "${{ inputs.version }}"
+          $v = "${{ env.RELEASE_TAG }}"
           if ($v) { ./build/publish.ps1 -Version $v } else { ./build/publish.ps1 }
 
       - name: Screenshots of the published app
@@ -137,3 +142,47 @@ jobs:
             dist/*.zip
             dist/*-setup.exe
             dist/SHA256SUMS.txt
+
+  release:
+    needs: build
+    if: ${{ inputs.release != '' || startsWith(github.ref, 'refs/tags/v') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: filetrace-release
+          path: release
+      - name: Write release notes
+        run: |
+          version="${RELEASE_TAG#v}"
+          {
+            echo "## İndirme / Download"
+            echo
+            echo "| Dosya | Ne için |"
+            echo "|---|---|"
+            echo "| \`FileTrace-${version}-win-x64-setup.exe\` | **Önerilen.** Kurulum; tam geçmiş için arka planda çalışan Windows hizmetini kurar. |"
+            echo "| \`FileTrace-${version}-win-x64-portable.zip\` | Kurulum gerektirmez; ZIP'i bir klasöre açıp \`FileTrace.exe\`'yi çalıştırın. |"
+            echo "| \`SHA256SUMS.txt\` | Dosyaların bozulmadan indiğini doğrulamak için. |"
+            echo
+            echo "Windows 10 (1809+) veya Windows 11, x64. Dosyalar kod imzalı değildir; ilk açılışta Windows SmartScreen"
+            echo "uyarı verebilir: **Ek bilgi → Yine de çalıştır**."
+            echo
+            echo "Diller / Languages: Türkçe, English, Deutsch, Français, Español, Português (Brasil), Русский, 中文（简体）"
+            echo
+            # The matching CHANGELOG section, without its heading.
+            awk -v v="$version" '
+              $0 ~ "^## \\[" v "\\]" { on = 1; next }
+              on && /^## \[/ { exit }
+              on { print }
+            ' CHANGELOG.md
+          } > notes.md
+          cat notes.md
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$RELEASE_TAG" release/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "FileTrace ${RELEASE_TAG#v}" --notes-file notes.md
