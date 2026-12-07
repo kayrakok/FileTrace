@@ -1,0 +1,69 @@
+# FileTrace
+
+**Dosyalarınız nereye gitti? FileTrace hatırlar.**
+
+FileTrace, Windows 10 ve Windows 11 (x64) için bir dosya hareket geçmişi uygulamasıdır. Dosya ve klasörlerin
+oluşturulmasını, yeniden adlandırılmasını, taşınmasını, değiştirilmesini ve silinmesini kaydeder; kaybettiğiniz
+bir dosyayı **eski adıyla, adının bir parçasıyla veya eski klasörüyle** bulmanızı sağlar.
+
+- Tüm veriler **yalnızca bilgisayarınızda** kalır. İnternet bağlantısı, hesap veya telemetri yoktur.
+- Kaydedilen bilgi ile tahmin edilen bilgi her zaman ayrı gösterilir; her kayıt bir **güven düzeyi** taşır.
+- Dosya içeriklerini okumaz (isteğe bağlı SHA-256 özet hesaplama hariç).
+
+![Dosyamı Bul](docs/images/dark-tr-Find.png)
+
+## Özellikler
+
+| Ekran | Ne işe yarar |
+|---|---|
+| **Genel Bakış** | Takip durumu, sürücüler, son etkinlik, takip boşlukları için uyarı |
+| **Dosyamı Bul** | Eski ad, ad parçası, uzantı, eski klasör, tarih, boyut ve sürücüye göre arama. Bilinen son konum, şu an orada olup olmadığı, konum geçmişi, eski adlar, olay geçmişi |
+| **Dosya Zaman Çizelgesi** | Tüm olaylar; türe, sürücüye, tarihe ve metne göre süzme |
+| **Klasör Geçmişi** | Bir klasörde (ve alt klasörlerinde) ne olduğu; taşınmış klasörün yeni yeri |
+| **Silinen Dosyalar** | Geri Dönüşüm Kutusu ile kalıcı silmeyi ayırır; Geri Dönüşüm Kutusu'ndan **kopya olarak** güvenli kurtarma |
+| **Sürücüler** | Her sürücünün takip yöntemi, günlük bilgisi, süreklilik durumu; USB sürücüler harf değişse de tanınır |
+| **Ayarlar** | Takip, hariç tutulanlar, saklama süresi, özet hesaplama, gizlilik, yedekleme/geri yükleme, dışa aktarma, tema ve dil |
+
+### Nasıl takip eder?
+
+- **NTFS sürücüler:** Windows'un **NTFS USN değişiklik günlüğü** okunur. Uygulama kapalıyken olan değişiklikler de
+  (günlükte durdukları sürece) sonradan okunur. Günlük sıfırlanırsa veya taşarsa bu durum **takip boşluğu** olarak açıkça kaydedilir.
+- **FAT32 / exFAT sürücüler (USB bellekler):** canlı izleme + sürücü takıldığında anlık görüntü karşılaştırması.
+- Yeniden adlandırma, taşıma, ad + klasör değişikliği, kopyalama, Geri Dönüşüm Kutusu'na gönderme, kalıcı silme,
+  aynı adla yeniden oluşturma ve sürücüler arası taşıma birbirinden ayrılır.
+
+## Kurulum
+
+[Releases](../../releases) sayfasından indirin:
+
+- **`FileTrace-x.y.z-win-x64-setup.exe`** — önerilen. Arka planda çalışan bir Windows hizmeti kurar; tam geçmiş
+  için yönetici izni yalnızca kurulumda istenir. Uygulamanın kendisi yönetici izni istemez.
+- **`FileTrace-x.y.z-win-x64-portable.zip`** — kurulumsuz. Klasörü açıp `FileTrace.exe`'yi çalıştırın.
+  Veriler aynı klasördeki `Data` altında tutulur. Yönetici olarak çalıştırmazsanız sınırlı mod (canlı izleme) kullanılır.
+
+.NET kurmanız gerekmez; uygulama kendi çalışma zamanıyla gelir.
+
+Ayrıntılar: [docs/kurulum.md](docs/kurulum.md) · Kullanım: [docs/kullanim.md](docs/kullanim.md)
+
+## Kaynaktan derleme
+
+Gereksinimler: Windows 10/11 x64, [.NET 10 SDK](https://dotnet.microsoft.com/), kurulum dosyası için [Inno Setup 6](https://jrsoftware.org/isinfo.php).
+
+```powershell
+./build/build.ps1                 # derle + birim testleri
+./build/build.ps1 -Integration    # + gerçek sanal disk testleri (yönetici PowerShell)
+./build/publish.ps1               # dist/ altına uygulama klasörü, ZIP ve kurulum EXE
+```
+
+## Belgeler
+
+- [Kurulum ve kaldırma](docs/kurulum.md)
+- [Kullanım kılavuzu](docs/kullanim.md)
+- [Mimari](docs/mimari.md)
+- [Testler](docs/test.md)
+- [Sürüm yayınlama](docs/release.md)
+- [Katkıda bulunma](CONTRIBUTING.md) · [Değişiklik günlüğü](CHANGELOG.md)
+
+## Lisans
+
+[MIT](LICENSE) © 2026 kayrakok

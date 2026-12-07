@@ -18,6 +18,7 @@ public partial class App : Application
     private TrayIcon? _tray;
     private ServiceProvider? _services;
     private bool _exiting;
+    private string? _screenshotFolder;
 
     public static new App Current => (App)Application.Current;
     public AppEnvironment Env { get; private set; } = null!;
@@ -29,6 +30,13 @@ public partial class App : Application
         base.OnStartup(e);
         var args = e.Args;
         string? Arg(string name) { var i = Array.IndexOf(args, name); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
+        // Installer helpers: run as the signed-in user, change the per-user autostart entry and exit.
+        if (args.Contains("--enable-autostart") || args.Contains("--disable-autostart"))
+        {
+            try { Autostart.Set(args.Contains("--enable-autostart")); } catch { }
+            Shutdown();
+            return;
+        }
         var screenshots = Arg("--screenshots");
         var background = args.Contains("--background");
 
@@ -52,6 +60,14 @@ public partial class App : Application
 
         DispatcherUnhandledException += OnUnhandled;
         Ui = UiSettings.Load();
+        if (screenshots is not null)
+        {
+            _screenshotFolder = screenshots;
+            Ui.ReadOnly = true;
+            Ui.RunInBackground = false;
+            Directory.CreateDirectory(screenshots);
+            BindingErrors.Start(Path.Combine(screenshots, "binding-errors.txt"));
+        }
         if (Arg("--lang") is string lang) Ui.Language = lang;
         if (Arg("--theme") is string theme) Ui.Theme = theme;
         Loc.Instance.SetLanguage(Ui.Language);
@@ -64,7 +80,8 @@ public partial class App : Application
         }
         catch (Exception ex)
         {
-            Dialogs.Error("FileTrace", Loc.F("Startup.Failed", ex.Message));
+            if (_screenshotFolder is not null) File.WriteAllText(Path.Combine(_screenshotFolder, "error.txt"), ex.ToString());
+            else Dialogs.Error("FileTrace", Loc.F("Startup.Failed", ex.Message));
             Shutdown(2);
             return;
         }
@@ -137,6 +154,13 @@ public partial class App : Application
     {
         Env?.Log?.Error("Beklenmeyen hata.", e.Exception);
         e.Handled = true;
+        if (_screenshotFolder is not null)
+        {
+            // Never block an unattended run with a dialog.
+            File.AppendAllText(Path.Combine(_screenshotFolder, "error.txt"), e.Exception + Environment.NewLine);
+            Shutdown(1);
+            return;
+        }
         Dialogs.Error("FileTrace", Loc.F("Common.Unexpected", e.Exception.Message));
     }
 
@@ -184,6 +208,7 @@ public partial class App : Application
             await File.WriteAllTextAsync(Path.Combine(folder, "error.txt"), ex.ToString());
             exit = 1;
         }
+        BindingErrors.Stop();
         Shutdown(exit);
     }
 }

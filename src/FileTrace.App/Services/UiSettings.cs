@@ -16,6 +16,9 @@ public sealed class UiSettings
     public double WindowHeight { get; set; } = 820;
     public bool WindowMaximized { get; set; }
 
+    /// <summary>When set (screenshot runs), changes are never written to disk.</summary>
+    [System.Text.Json.Serialization.JsonIgnore] public bool ReadOnly { get; set; }
+
     private static string FilePath => Path.Combine(AppPaths.UserUiFolder, "ui.json");
 
     public static UiSettings Load()
@@ -31,6 +34,7 @@ public sealed class UiSettings
 
     public void Save()
     {
+        if (ReadOnly) return;
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);

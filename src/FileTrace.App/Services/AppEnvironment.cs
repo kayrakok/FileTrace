@@ -57,6 +57,13 @@ public sealed class AppEnvironment : IDisposable
             folder = dataDirOverride;
             Mode = noEngine ? HostMode.ReadOnly : HostMode.InProcess;
         }
+        else if (AppPaths.PortableDataFolder(AppFolder) is string portable)
+        {
+            // A portable copy always keeps its own data, even if the installed service exists on this machine.
+            IsPortable = true;
+            folder = portable;
+            Mode = noEngine ? HostMode.ReadOnly : HostMode.InProcess;
+        }
         else if (IsServiceInstalled())
         {
             folder = AppPaths.MachineDataFolder;
@@ -64,9 +71,7 @@ public sealed class AppEnvironment : IDisposable
         }
         else
         {
-            var portable = AppPaths.PortableDataFolder(AppFolder);
-            IsPortable = portable is not null;
-            folder = portable ?? AppPaths.UserDataFolder;
+            folder = AppPaths.UserDataFolder;
             Mode = noEngine ? HostMode.ReadOnly : HostMode.InProcess;
         }
         Paths = new AppPaths(folder);

@@ -1,0 +1,122 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+    tags-ignore: ["v*"]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build FileTrace.slnx -c Release
+
+      - name: Unit tests
+        run: dotnet test --project tests/FileTrace.Tests -c Release --no-build --report-trx --results-directory TestResults/unit
+
+      - name: Integration tests (real NTFS / FAT32 virtual disks)
+        env:
+          FILETRACE_IT: "1"
+        run: dotnet test --project tests/FileTrace.IntegrationTests -c Release --no-build --report-trx --results-directory TestResults/integration
+
+      - name: Demo data from the real engine
+        shell: pwsh
+        env:
+          FILETRACE_IT: "1"
+        run: |
+          $env:FILETRACE_DEMO_DATA = "$env:RUNNER_TEMP\ft-demo"
+          $exe = Get-ChildItem tests/FileTrace.IntegrationTests/bin/Release -Recurse -Filter FileTrace.IntegrationTests.exe | Select-Object -First 1
+          & $exe.FullName -class FileTrace.IntegrationTests.DemoScenario
+          if ($LASTEXITCODE -ne 0) { throw "demo scenario failed" }
+          Get-Content "$env:FILETRACE_DEMO_DATA\demo-root.txt"
+
+      - name: Publish (app folder, portable ZIP, installer)
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
+          $v = "${{ inputs.version }}"
+          if ($v) { ./build/publish.ps1 -Version $v } else { ./build/publish.ps1 }
+
+      - name: Screenshots of the published app
+        shell: pwsh
+        run: |
+          $demo = "$env:RUNNER_TEMP\ft-demo"
+          $root = (Get-Content "$demo\demo-root.txt").Trim()
+          $env:FILETRACE_SCREENSHOT_QUERY = "teklif"
+          $env:FILETRACE_SCREENSHOT_FOLDER = "${root}Belgeler"
+          $app = Get-ChildItem dist -Directory -Filter "FileTrace-*-win-x64" | Select-Object -First 1
+          $out = "$PWD\screenshots"
+          foreach ($combo in @(@("tr","Dark"), @("en","Dark"), @("tr","Light"))) {
+            $p = Start-Process -FilePath "$($app.FullName)\FileTrace.exe" -PassThru -ArgumentList @("--data-dir", "`"$demo`"", "--no-engine", "--screenshots", "`"$out`"", "--lang", $combo[0], "--theme", $combo[1])
+            if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "screenshot run timed out" }
+            if ($p.ExitCode -ne 0) { if (Test-Path "$out\error.txt") { Get-Content "$out\error.txt" }; throw "screenshot run failed: $($p.ExitCode)" }
+          }
+          Get-ChildItem $out | Format-Table Name, Length
+          if ((Get-Item "$out\binding-errors.txt").Length -gt 0) { Write-Host "::warning::WPF binding errors were reported"; Get-Content "$out\binding-errors.txt" | Select-Object -First 40 }
+
+      - name: Installer smoke test (silent install, service, uninstall)
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist -Filter "*-setup.exe" | Select-Object -First 1
+          $p = Start-Process $setup.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/TASKS=", "/LOG=$env:RUNNER_TEMP\install.log" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content "$env:RUNNER_TEMP\install.log" -Tail 40; throw "install failed" }
+          $exe = "$env:ProgramFiles\FileTrace\FileTrace.exe"
+          if (-not (Test-Path $exe)) { throw "FileTrace.exe not installed" }
+          $svc = Get-Service FileTraceService
+          $svc.WaitForStatus("Running", [TimeSpan]::FromSeconds(60))
+          Write-Host "Service: $($svc.Status)"
+          $db = "$env:ProgramData\FileTrace\filetrace.db"
+          for ($i = 0; $i -lt 60 -and -not (Test-Path $db); $i++) { Start-Sleep 1 }
+          if (-not (Test-Path $db)) { throw "service did not create its database" }
+          Write-Host "Version: $((Get-Item $exe).VersionInfo.ProductVersion)"
+          $un = "$env:ProgramFiles\FileTrace\unins000.exe"
+          $p = Start-Process $un -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "uninstall failed" }
+          for ($i = 0; $i -lt 30 -and (Test-Path "$env:ProgramFiles\FileTrace"); $i++) { Start-Sleep 1 }
+          if (Get-Service FileTraceService -ErrorAction SilentlyContinue) { throw "service still registered after uninstall" }
+          if (Test-Path "$env:ProgramFiles\FileTrace") { throw "program folder still present after uninstall" }
+          Write-Host "Clean uninstall verified"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: TestResults
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots
+
+      - name: Upload release files
+        uses: actions/upload-artifact@v4
+        with:
+          name: filetrace-release
+          path: |
+            dist/*.zip
+            dist/*-setup.exe
+            dist/SHA256SUMS.txt

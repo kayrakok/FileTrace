@@ -1,0 +1,20 @@
+# Değişiklik Günlüğü
+
+Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/),
+sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
+
+## [1.0.0] - 2026-12-07
+
+### Eklendi
+- NTFS USN değişiklik günlüğü ile takip: kalıcı okuma konumu, günlük kimliği denetimi, sıfırlama ve taşma algılama,
+  geçersiz konumdan güvenli kurtarma, takip boşluğu kaydı, ilk çalıştırmada mevcut günlük geçmişini içe aktarma.
+- Yeniden adlandırma / taşıma / ad + klasör değişikliği / kopya / Geri Dönüşüm Kutusu / kalıcı silme / aynı adla
+  yeniden oluşturma / sürücüler arası taşıma ayrımı; klasör taşındığında alt öğelerin yollarının güncellenmesi.
+- FAT32 / exFAT sürücüler için canlı izleme ve anlık görüntü karşılaştırması.
+- Birim kimliğiyle sürücü tanıma; sürücü çıkarma / takma ve harf değişikliği.
+- Yedi ekranlı WPF arayüzü (Genel Bakış, Dosyamı Bul, Dosya Zaman Çizelgesi, Klasör Geçmişi, Silinen Dosyalar,
+  Sürücüler, Ayarlar), koyu ve açık tema, Türkçe ve İngilizce.
+- Geri Dönüşüm Kutusu'ndan kopya olarak güvenli kurtarma (üzerine yazmaz, onay ister).
+- SQLite veritabanı: sürüm geçişleri, otomatik yedek, geri yükleme, bozulma algılama ve kurtarma, taşıma.
+- CSV / JSON dışa aktarma, ayarları içe / dışa aktarma, klasör bazlı ve tümüyle geçmiş silme.
+- Windows hizmeti, kurulum EXE'si, taşınabilir ZIP, sistem tepsisi simgesi, Windows ile başlatma.

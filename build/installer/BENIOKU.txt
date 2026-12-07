@@ -1,0 +1,21 @@
+FileTrace — dosya ve klasör hareket geçmişi
+===========================================
+
+FileTrace, dosyalarınızın nereye taşındığını, adının ne olduğunu ve ne zaman
+silindiğini kaydeder; kaybettiğiniz bir dosyayı eski adıyla bulmanıza yardım eder.
+
+Kurulumlu sürüm
+  - Bir Windows hizmeti (FileTraceService) NTFS değişiklik günlüğünü okur.
+  - Veriler: C:\ProgramData\FileTrace
+
+Taşınabilir sürüm (portable.txt dosyası varsa)
+  - Kurulum gerekmez. FileTrace.exe'yi çalıştırın.
+  - Veriler bu klasördeki "Data" alt klasöründe saklanır.
+  - Tam geçmiş için yönetici olarak çalıştırın; aksi halde canlı izleme
+    (sınırlı mod) kullanılır.
+
+Gizlilik
+  - Tüm veriler yalnızca bu bilgisayarda kalır. İnternet bağlantısı ve
+    telemetri yoktur.
+
+Lisans: MIT (LICENSE.txt)
