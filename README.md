@@ -12,6 +12,19 @@ bir dosyayı **eski adıyla, adının bir parçasıyla veya eski klasörüyle** 
 
 ![Dosyamı Bul](docs/images/dark-tr-Find.png)
 
+<details>
+<summary>Diğer ekranlar</summary>
+
+| | |
+|---|---|
+| ![Genel Bakış](docs/images/dark-tr-Overview.png) | ![Dosya Zaman Çizelgesi](docs/images/dark-tr-Timeline.png) |
+| ![Klasör Geçmişi](docs/images/dark-tr-Folders.png) | ![Silinen Dosyalar](docs/images/dark-tr-Deleted.png) |
+| ![Sürücüler](docs/images/dark-tr-Drives.png) | ![Ayarlar](docs/images/dark-tr-Settings.png) |
+| ![Açık tema](docs/images/light-tr-Find.png) | ![English](docs/images/dark-en-Overview.png) |
+
+Ekran görüntüleri CI'da, gerçek FileTrace motorunun sanal bir NTFS diskte kaydettiği örnek verilerle otomatik alınır.
+</details>
+
 ## Özellikler
 
 | Ekran | Ne işe yarar |
