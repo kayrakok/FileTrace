@@ -18,6 +18,7 @@
     <ProjectReference Include="..\..\src\FileTrace.Platform.Windows\FileTrace.Platform.Windows.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

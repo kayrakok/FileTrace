@@ -82,7 +82,7 @@ internal static class Native
     public static extern uint SetErrorMode(uint uMode);
     public const uint SEM_FAILCRITICALERRORS = 0x0001;
 
-    [StructLayout(LayoutKind.Sequential)]
+    [StructLayout(LayoutKind.Sequential, Pack = 4)] // FILETIME fields are 4-byte aligned in the native struct
     public struct BY_HANDLE_FILE_INFORMATION
     {
         public uint FileAttributes;
