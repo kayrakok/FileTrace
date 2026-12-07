@@ -15,13 +15,13 @@
         <!-- Sidebar -->
         <Border Background="{DynamicResource Brush.Sidebar}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="0,0,1,0">
             <DockPanel Margin="14,18,14,14">
-                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,22">
-                    <Image Source="Assets/FileTrace.png" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
+                <DockPanel DockPanel.Dock="Top" Margin="6,0,0,22">
+                    <Image DockPanel.Dock="Left" Source="Assets/FileTrace.png" Width="30" Height="30" RenderOptions.BitmapScalingMode="HighQuality"/>
                     <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="FileTrace" Style="{StaticResource Text.H2}" FontSize="17"/>
-                        <TextBlock Text="{l:T App.Tagline}" Style="{StaticResource Text.Caption}"/>
+                        <TextBlock Text="{l:T App.Tagline}" Style="{StaticResource Text.Caption}" ToolTip="{l:T App.Tagline}"/>
                     </StackPanel>
-                </StackPanel>
+                </DockPanel>
 
                 <Border DockPanel.Dock="Bottom" Style="{StaticResource Inset}" Padding="12,10" Background="{DynamicResource Brush.Surface}">
                     <StackPanel>

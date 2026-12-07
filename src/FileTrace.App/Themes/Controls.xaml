@@ -45,6 +45,7 @@
         <Setter Property="FontSize" Value="11"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Foreground" Value="{DynamicResource Brush.TextFaint}"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
     <Style x:Key="Text.Path" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource Font.Mono}"/>
@@ -239,7 +240,13 @@
                                 <ColumnDefinition/>
                             </Grid.ColumnDefinitions>
                             <TextBlock x:Name="i" Text="{TemplateBinding Tag}" Style="{StaticResource Icon}" Foreground="{TemplateBinding Foreground}"/>
-                            <ContentPresenter Grid.Column="1" VerticalAlignment="Center"/>
+                            <ContentPresenter Grid.Column="1" VerticalAlignment="Center">
+                                <ContentPresenter.Resources>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    </Style>
+                                </ContentPresenter.Resources>
+                            </ContentPresenter>
                             <Border x:Name="bar" Width="3" Height="16" CornerRadius="2" Background="{DynamicResource Brush.Accent}"
                                     HorizontalAlignment="Left" Margin="-12,0,0,0" Visibility="Collapsed"/>
                         </Grid>
