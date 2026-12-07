@@ -166,8 +166,7 @@ public sealed partial class SettingsViewModel : PageViewModel
         Themes.Add(new Option<string>("Light", Loc.T("Theme.Light")));
         Theme = Themes.FirstOrDefault(t => t.Value == _ui.Theme) ?? Themes[0];
         Languages.Clear();
-        Languages.Add(new Option<string>("tr", "Türkçe"));
-        Languages.Add(new Option<string>("en", "English"));
+        foreach (var (code, name) in Strings.Languages) Languages.Add(new Option<string>(code, name));
         Language = Languages.First(l => l.Value == Loc.Instance.Language);
     }
 

@@ -1,4 +1,4 @@
-; FileTrace installer (Inno Setup 6). Built by build/publish.ps1:
+﻿; FileTrace installer (Inno Setup 6). Built by build/publish.ps1:
 ;   ISCC /DAppVersion=1.0.0 /DSourceDir=<publish folder> /DOutputDir=<dist> FileTrace.iss
 
 #ifndef AppVersion
@@ -45,6 +45,11 @@ ShowLanguageDialog=auto
 [Languages]
 Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
 Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "de"; MessagesFile: "compiler:Languages\German.isl"
+Name: "fr"; MessagesFile: "compiler:Languages\French.isl"
+Name: "es"; MessagesFile: "compiler:Languages\Spanish.isl"
+Name: "pt"; MessagesFile: "compiler:Languages\BrazilianPortuguese.isl"
+Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [CustomMessages]
 tr.AutoStart=Oturum açıldığında FileTrace'i bildirim alanında başlat
@@ -58,6 +63,32 @@ en.ServiceDesc=Records file and folder movements from the NTFS change journal. D
 
 tr.InstallingService=FileTrace hizmeti kuruluyor...
 en.InstallingService=Installing the FileTrace service...
+
+de.AutoStart=FileTrace bei der Anmeldung im Infobereich starten
+fr.AutoStart=Démarrer FileTrace dans la zone de notification à l’ouverture de session
+es.AutoStart=Iniciar FileTrace en el área de notificación al iniciar sesión
+pt.AutoStart=Iniciar o FileTrace na área de notificação ao entrar
+ru.AutoStart=Запускать FileTrace в области уведомлений при входе в систему
+de.Launch=FileTrace jetzt öffnen
+fr.Launch=Ouvrir FileTrace maintenant
+es.Launch=Abrir FileTrace ahora
+pt.Launch=Abrir o FileTrace agora
+ru.Launch=Открыть FileTrace сейчас
+de.DeleteData=Auch den von FileTrace aufgezeichneten Dateiverlauf und die Einstellungen löschen?%n%nBei „Nein“ bleiben die Daten erhalten und werden bei einer Neuinstallation verwendet.
+fr.DeleteData=Supprimer aussi l’historique des fichiers et les paramètres enregistrés par FileTrace ?%n%nSi vous choisissez Non, les données sont conservées et réutilisées en cas de réinstallation.
+es.DeleteData=¿Eliminar también el historial de archivos y la configuración registrados por FileTrace?%n%nSi elige No, los datos se conservan y se usan si vuelve a instalarlo.
+pt.DeleteData=Excluir também o histórico de arquivos e as configurações registrados pelo FileTrace?%n%nSe escolher Não, os dados serão mantidos e usados se você reinstalar.
+ru.DeleteData=Удалить также историю файлов и настройки, записанные FileTrace?%n%nЕсли выбрать «Нет», данные сохранятся и будут использованы при повторной установке.
+de.ServiceDesc=Zeichnet Datei- und Ordnerbewegungen aus dem NTFS-Änderungsjournal auf. Die Daten bleiben auf diesem Computer.
+fr.ServiceDesc=Enregistre les déplacements de fichiers et de dossiers à partir du journal des modifications NTFS. Les données restent sur cet ordinateur.
+es.ServiceDesc=Registra los movimientos de archivos y carpetas a partir del diario de cambios NTFS. Los datos permanecen en este equipo.
+pt.ServiceDesc=Registra a movimentação de arquivos e pastas a partir do diário de alterações NTFS. Os dados ficam neste computador.
+ru.ServiceDesc=Записывает перемещения файлов и папок из журнала изменений NTFS. Данные остаются на этом компьютере.
+de.InstallingService=FileTrace-Dienst wird installiert...
+fr.InstallingService=Installation du service FileTrace...
+es.InstallingService=Instalando el servicio FileTrace...
+pt.InstallingService=Instalando o serviço FileTrace...
+ru.InstallingService=Установка службы FileTrace...
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked

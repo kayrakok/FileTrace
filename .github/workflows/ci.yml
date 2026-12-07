@@ -74,7 +74,8 @@ jobs:
           $env:FILETRACE_SCREENSHOT_FOLDER = "${root}Belgeler"
           $app = Get-ChildItem dist -Directory -Filter "FileTrace-*-win-x64" | Select-Object -First 1
           $out = "$PWD\screenshots"
-          foreach ($combo in @(@("tr","Dark"), @("en","Dark"), @("tr","Light"))) {
+          $combos = @(@("tr","Dark"), @("en","Dark"), @("tr","Light")) + (@("de","fr","es","pt","ru","zh") | ForEach-Object { ,@($_, "Dark") })
+          foreach ($combo in $combos) {
             $p = Start-Process -FilePath "$($app.FullName)\FileTrace.exe" -PassThru -ArgumentList @("--data-dir", "`"$demo`"", "--no-engine", "--screenshots", "`"$out`"", "--lang", $combo[0], "--theme", $combo[1])
             if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "screenshot run timed out" }
             if ($p.ExitCode -ne 0) { if (Test-Path "$out\error.txt") { Get-Content "$out\error.txt" }; throw "screenshot run failed: $($p.ExitCode)" }
@@ -82,7 +83,11 @@ jobs:
           Get-ChildItem $out | Format-Table Name, Length
           if (Test-Path "$out\error.txt") { Get-Content "$out\error.txt"; throw "the app reported an error during the screenshot run" }
           # Inline copies so the images can be reviewed from the job log.
-          foreach ($f in (Get-ChildItem $out -Filter "dark-tr-*.png") + (Get-ChildItem $out -Filter "light-tr-Find.png") + (Get-ChildItem $out -Filter "dark-en-Overview.png")) { Write-Host "PNG-BEGIN $($f.Name)"; Write-Host ([Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName))); Write-Host "PNG-END" }
+          $inline = @("light-tr-Find.png", "dark-en-Overview.png", "dark-de-Settings.png", "dark-de-Drives.png", "dark-ru-Settings.png") + (@("en","de","fr","es","pt","ru","zh") | ForEach-Object { "dark-$_-Find.png"; "dark-$_-Overview.png" })
+          $expected = 7 * $combos.Count
+          $count = (Get-ChildItem $out -Filter "*.png").Count
+          if ($count -ne $expected) { throw "expected $expected screenshots, found $count" }
+          foreach ($f in (Get-ChildItem $out -Filter "dark-tr-*.png") + ($inline | Select-Object -Unique | ForEach-Object { Get-Item "$out\$_" })) { Write-Host "PNG-BEGIN $($f.Name)"; Write-Host ([Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName))); Write-Host "PNG-END" }
           if ((Get-Item "$out\binding-errors.txt").Length -gt 0) { Write-Host "::warning::WPF binding errors were reported"; Get-Content "$out\binding-errors.txt" | Select-Object -First 40 }
 
       - name: Installer smoke test (silent install, service, uninstall)

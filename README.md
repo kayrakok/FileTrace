@@ -9,6 +9,8 @@ bir dosyayı **eski adıyla, adının bir parçasıyla veya eski klasörüyle** 
 - Tüm veriler **yalnızca bilgisayarınızda** kalır. İnternet bağlantısı, hesap veya telemetri yoktur.
 - Kaydedilen bilgi ile tahmin edilen bilgi her zaman ayrı gösterilir; her kayıt bir **güven düzeyi** taşır.
 - Dosya içeriklerini okumaz (isteğe bağlı SHA-256 özet hesaplama hariç).
+- **8 dil:** Türkçe, English, Deutsch, Français, Español, Português (Brasil), Русский, 中文（简体）. İlk açılışta
+  Windows'un dili seçilir; Ayarlar'dan istediğiniz zaman değiştirebilirsiniz.
 
 ![Dosyamı Bul](docs/images/dark-tr-Find.png)
 
@@ -21,6 +23,7 @@ bir dosyayı **eski adıyla, adının bir parçasıyla veya eski klasörüyle** 
 | ![Klasör Geçmişi](docs/images/dark-tr-Folders.png) | ![Silinen Dosyalar](docs/images/dark-tr-Deleted.png) |
 | ![Sürücüler](docs/images/dark-tr-Drives.png) | ![Ayarlar](docs/images/dark-tr-Settings.png) |
 | ![Açık tema](docs/images/light-tr-Find.png) | ![English](docs/images/dark-en-Overview.png) |
+| ![Deutsch](docs/images/dark-de-Find.png) | ![中文](docs/images/dark-zh-Overview.png) |
 
 Ekran görüntüleri CI'da, gerçek FileTrace motorunun sanal bir NTFS diskte kaydettiği örnek verilerle otomatik alınır.
 </details>

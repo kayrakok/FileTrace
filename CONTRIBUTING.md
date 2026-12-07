@@ -17,7 +17,9 @@ $env:FILETRACE_IT = "1"; dotnet test --project tests/FileTrace.IntegrationTests
 ## Kurallar
 
 - Kod tanımlayıcıları İngilizce, kullanıcıya görünen tüm metinler Türkçe (ve İngilizce karşılığı) olmalıdır.
-  Metinler `src/FileTrace.App/Localization/Strings.cs` içindedir; yeni anahtar eklerken iki dili de doldurun.
+  Metinler `src/FileTrace.App/Localization/Strings.cs` içindedir; yeni anahtar eklerken sekiz dili de doldurun
+  (`LocalizationTests` eksik çeviriyi ve uyuşmayan `{0}` yer tutucularını yakalar). Almanca, Fransızca, İspanyolca,
+  Portekizce, Rusça ve Çince çeviriler henüz ana dili konuşan biri tarafından gözden geçirilmedi; düzeltmeler memnuniyetle karşılanır.
 - Ağ çağrısı, telemetri veya dış servis bağımlılığı eklenmez.
 - Kullanıcıya tahmin, kesin bilgi gibi gösterilmez; belirsiz sonuçlar güven düzeyiyle işaretlenir.
 - Yeni bağımlılık eklemeden önce bir issue açarak tartışın.

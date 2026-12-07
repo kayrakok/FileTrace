@@ -8,7 +8,8 @@ namespace FileTrace.App.Services;
 public sealed class UiSettings
 {
     public string Theme { get; set; } = "Dark";
-    public string Language { get; set; } = "tr";
+    /// <summary>Interface language code; empty until first run, when it follows the Windows display language.</summary>
+    public string Language { get; set; } = "";
     public bool RunInBackground { get; set; } = true;
     public bool Notifications { get; set; } = true;
     public bool FirstRunCompleted { get; set; }
@@ -23,13 +24,23 @@ public sealed class UiSettings
 
     public static UiSettings Load()
     {
+        UiSettings? s = null;
         try
         {
             if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<UiSettings>(File.ReadAllText(FilePath)) ?? new UiSettings();
+                s = JsonSerializer.Deserialize<UiSettings>(File.ReadAllText(FilePath));
         }
         catch { }
-        return new UiSettings();
+        s ??= new UiSettings();
+        if (!Localization.Strings.IsSupported(s.Language)) s.Language = DefaultLanguage();
+        return s;
+    }
+
+    /// <summary>The Windows display language when FileTrace has it, otherwise English (Turkish for Turkish Windows).</summary>
+    public static string DefaultLanguage()
+    {
+        var code = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
+        return Localization.Strings.IsSupported(code) ? code : "en";
     }
 
     public void Save()

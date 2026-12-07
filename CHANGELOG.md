@@ -13,7 +13,10 @@ sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar
 - FAT32 / exFAT sürücüler için canlı izleme ve anlık görüntü karşılaştırması.
 - Birim kimliğiyle sürücü tanıma; sürücü çıkarma / takma ve harf değişikliği.
 - Yedi ekranlı WPF arayüzü (Genel Bakış, Dosyamı Bul, Dosya Zaman Çizelgesi, Klasör Geçmişi, Silinen Dosyalar,
-  Sürücüler, Ayarlar), koyu ve açık tema, Türkçe ve İngilizce.
+  Sürücüler, Ayarlar), koyu ve açık tema.
+- 8 arayüz dili: Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Portekizce (Brezilya), Rusça ve Çince
+  (basitleştirilmiş). İlk açılışta Windows dili kullanılır; Ayarlar'dan anında değiştirilebilir. Kurulum programı
+  Çince dışındaki dillerde de çalışır.
 - Geri Dönüşüm Kutusu'ndan kopya olarak güvenli kurtarma (üzerine yazmaz, onay ister).
 - SQLite veritabanı: sürüm geçişleri, otomatik yedek, geri yükleme, bozulma algılama ve kurtarma, taşıma.
 - CSV / JSON dışa aktarma, ayarları içe / dışa aktarma, klasör bazlı ve tümüyle geçmiş silme.

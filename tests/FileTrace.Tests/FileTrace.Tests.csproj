@@ -15,4 +15,8 @@
     <ProjectReference Include="..\..\src\FileTrace.Data\FileTrace.Data.csproj" />
     <ProjectReference Include="..\..\src\FileTrace.Engine\FileTrace.Engine.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- The translation tables are plain C#, so they are tested here without the WPF app. -->
+    <Compile Include="..\..\src\FileTrace.App\Localization\Strings.cs" Link="Localization\Strings.cs" />
+  </ItemGroup>
 </Project>

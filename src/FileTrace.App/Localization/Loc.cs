@@ -5,7 +5,7 @@ using System.Windows.Markup;
 
 namespace FileTrace.App.Localization;
 
-/// <summary>Runtime-switchable localisation (Turkish default, English). Bound from XAML via {l:T Key}.</summary>
+/// <summary>Runtime-switchable localisation (see <see cref="Strings.Languages"/>). Bound from XAML via {l:T Key}.</summary>
 public sealed class Loc : INotifyPropertyChanged
 {
     public static Loc Instance { get; } = new();
@@ -19,9 +19,9 @@ public sealed class Loc : INotifyPropertyChanged
 
     public void SetLanguage(string language)
     {
-        language = language == "en" ? "en" : "tr";
+        if (!Strings.IsSupported(language)) language = "tr";
         Language = language;
-        Culture = CultureInfo.GetCultureInfo(language == "en" ? "en-US" : "tr-TR");
+        Culture = CultureInfo.GetCultureInfo(CultureName(language));
         CultureInfo.DefaultThreadCurrentCulture = Culture;
         CultureInfo.DefaultThreadCurrentUICulture = Culture;
         Thread.CurrentThread.CurrentCulture = Culture;
@@ -29,6 +29,19 @@ public sealed class Loc : INotifyPropertyChanged
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("Item[]"));
         LanguageChanged?.Invoke();
     }
+
+    /// <summary>The culture used for dates and numbers in each interface language.</summary>
+    public static string CultureName(string language) => language switch
+    {
+        "en" => "en-US",
+        "de" => "de-DE",
+        "fr" => "fr-FR",
+        "es" => "es-ES",
+        "pt" => "pt-BR",
+        "ru" => "ru-RU",
+        "zh" => "zh-CN",
+        _ => "tr-TR",
+    };
 
     public static string T(string key) => Instance[key];
     public static string F(string key, params object?[] args) => string.Format(Instance.Culture, T(key), args);
