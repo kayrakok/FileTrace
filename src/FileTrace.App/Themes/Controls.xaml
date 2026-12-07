@@ -87,28 +87,29 @@
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Focusable" Value="False"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush.TextMuted}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ContentControl">
                     <Border x:Name="b" CornerRadius="10" Padding="8,2.5" Background="{DynamicResource Brush.MutedSoft}">
-                        <ContentPresenter x:Name="p" TextElement.Foreground="{DynamicResource Brush.TextMuted}" VerticalAlignment="Center"/>
+                        <ContentPresenter x:Name="p" TextElement.Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="Tag" Value="success">
                             <Setter TargetName="b" Property="Background" Value="{DynamicResource Brush.SuccessSoft}"/>
-                            <Setter TargetName="p" Property="TextElement.Foreground" Value="{DynamicResource Brush.Success}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Success}"/>
                         </Trigger>
                         <Trigger Property="Tag" Value="warning">
                             <Setter TargetName="b" Property="Background" Value="{DynamicResource Brush.WarningSoft}"/>
-                            <Setter TargetName="p" Property="TextElement.Foreground" Value="{DynamicResource Brush.Warning}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Warning}"/>
                         </Trigger>
                         <Trigger Property="Tag" Value="danger">
                             <Setter TargetName="b" Property="Background" Value="{DynamicResource Brush.DangerSoft}"/>
-                            <Setter TargetName="p" Property="TextElement.Foreground" Value="{DynamicResource Brush.Danger}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Danger}"/>
                         </Trigger>
                         <Trigger Property="Tag" Value="accent">
                             <Setter TargetName="b" Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
-                            <Setter TargetName="p" Property="TextElement.Foreground" Value="{DynamicResource Brush.Accent}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -173,12 +174,14 @@
         <Setter Property="BorderBrush" Value="{DynamicResource Brush.Border}"/>
         <Setter Property="Tag" Value="{DynamicResource Brush.Hover}"/>
         <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="HorizontalContentAlignment" Value="Center"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="b" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{StaticResource Radius.Control}" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True"/>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
