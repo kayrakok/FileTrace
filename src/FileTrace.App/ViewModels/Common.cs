@@ -46,11 +46,30 @@ public sealed class VolumeCache(AppEnvironment env)
         return _volumes.Values.OrderBy(v => v.MountPoint ?? "~").ToList();
     }
 
+    /// <summary>
+    /// Corrects the stored connection state with what Windows reports right now. The database only knows what the
+    /// engine last saw; when the engine is not running a drive can be attached (or removed) without it noticing.
+    /// </summary>
+    public static List<VolumeRecord> WithLiveState(IEnumerable<VolumeRecord> stored)
+    {
+        Dictionary<string, VolumeInfo> live;
+        try { live = new FileTrace.Platform.Windows.WindowsPlatform().GetVolumes().ToDictionary(v => v.VolumeKey, StringComparer.OrdinalIgnoreCase); }
+        catch { return stored.ToList(); }
+        return stored.Select(v =>
+        {
+            if (live.TryGetValue(v.VolumeKey, out var info))
+                return v.IsConnected
+                    ? v with { MountPoint = info.MountPoint ?? v.MountPoint }
+                    : v with { IsConnected = true, MountPoint = info.MountPoint ?? v.MountPoint, Status = VolumeStatus.Unknown, StatusDetail = "engine_offline" };
+            return v.IsConnected ? v with { IsConnected = false, Status = VolumeStatus.Disconnected, StatusDetail = null } : v;
+        }).ToList();
+    }
+
     public void Reload()
     {
         try
         {
-            _volumes = env.Queries.GetVolumes().ToDictionary(v => v.Id);
+            _volumes = WithLiveState(env.Queries.GetVolumes()).ToDictionary(v => v.Id);
             _loaded = DateTime.UtcNow;
         }
         catch { }

@@ -62,6 +62,20 @@ public sealed class FileTraceService : ServiceBase
 
     public static int Main(string[] args)
     {
+        try
+        {
+            if (args.Contains("--install"))
+            {
+                var i = Array.IndexOf(args, "--description");
+                return ServiceInstaller.Install(i >= 0 && i + 1 < args.Length ? args[i + 1] : "FileTrace");
+            }
+            if (args.Contains("--uninstall")) return ServiceInstaller.Uninstall();
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine(ex.Message);
+            return 1;
+        }
         if (args.Contains("--console"))
         {
             // Diagnostic mode: run the engine in the foreground (requires administrator rights for USN access).

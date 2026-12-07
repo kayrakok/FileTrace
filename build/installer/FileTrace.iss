@@ -56,6 +56,9 @@ en.DeleteData=Also delete the file history and settings recorded by FileTrace?%n
 tr.ServiceDesc=Dosya ve klasör hareketlerini NTFS değişiklik günlüğünden kaydeder. Veriler yalnızca bu bilgisayarda kalır.
 en.ServiceDesc=Records file and folder movements from the NTFS change journal. Data stays on this computer.
 
+tr.InstallingService=FileTrace hizmeti kuruluyor...
+en.InstallingService=Installing the FileTrace service...
+
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 Name: "autostart"; Description: "{cm:AutoStart}"
@@ -71,20 +74,15 @@ Name: "{autoprograms}\FileTrace"; Filename: "{app}\FileTrace.exe"
 Name: "{autodesktop}\FileTrace"; Filename: "{app}\FileTrace.exe"; Tasks: desktopicon
 
 [Run]
-; Background service (LocalSystem) that reads the NTFS change journal.
-Filename: "{sys}\sc.exe"; Parameters: "create {#ServiceName} binPath= ""\""{app}\FileTrace.Service.exe\"""" start= delayed-auto DisplayName= ""FileTrace"""; Flags: runhidden waituntilterminated
-Filename: "{sys}\sc.exe"; Parameters: "config {#ServiceName} binPath= ""\""{app}\FileTrace.Service.exe\"""" start= delayed-auto"; Flags: runhidden waituntilterminated
-Filename: "{sys}\sc.exe"; Parameters: "description {#ServiceName} ""{cm:ServiceDesc}"""; Flags: runhidden waituntilterminated
-Filename: "{sys}\sc.exe"; Parameters: "failure {#ServiceName} reset= 86400 actions= restart/60000/restart/60000/restart/300000"; Flags: runhidden waituntilterminated
-Filename: "{sys}\sc.exe"; Parameters: "start {#ServiceName}"; Flags: runhidden waituntilterminated
+; Background service (LocalSystem) that reads the NTFS change journal. Registered through the SCM API.
+Filename: "{app}\FileTrace.Service.exe"; Parameters: "--install --description ""{cm:ServiceDesc}"""; StatusMsg: "{cm:InstallingService}"; Flags: runhidden waituntilterminated
 Filename: "{app}\FileTrace.exe"; Parameters: "--enable-autostart"; Tasks: autostart; Flags: runasoriginaluser runhidden waituntilterminated
 Filename: "{app}\FileTrace.exe"; Description: "{cm:Launch}"; Flags: postinstall nowait skipifsilent runasoriginaluser
 
 [UninstallRun]
 Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM FileTrace.exe"; Flags: runhidden; RunOnceId: "KillApp"
 Filename: "{app}\FileTrace.exe"; Parameters: "--disable-autostart"; Flags: runhidden waituntilterminated; RunOnceId: "Autostart"
-Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -Command ""Stop-Service -Name {#ServiceName} -Force -ErrorAction SilentlyContinue"""; Flags: runhidden waituntilterminated; RunOnceId: "StopService"
-Filename: "{sys}\sc.exe"; Parameters: "delete {#ServiceName}"; Flags: runhidden waituntilterminated; RunOnceId: "DeleteService"
+Filename: "{app}\FileTrace.Service.exe"; Parameters: "--uninstall"; Flags: runhidden waituntilterminated; RunOnceId: "RemoveService"
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"

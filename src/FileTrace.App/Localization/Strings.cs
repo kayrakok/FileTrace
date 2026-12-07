@@ -418,6 +418,7 @@ public static class Strings
         ["VolumeStatus.Error"] = "Hata",
         ["VolumeStatus.NotSupported"] = "Desteklenmiyor",
         ["VolumeStatus.Starting"] = "Başlatılıyor",
+        ["Detail.engine_offline"] = "Sürücü takılı, ancak izleme motoru çalışmadığı için şu anda değişiklikler kaydedilmiyor.",
     };
 
     private static readonly Dictionary<string, string> En = new(StringComparer.Ordinal)
@@ -826,5 +827,6 @@ public static class Strings
         ["VolumeStatus.Error"] = "Error",
         ["VolumeStatus.NotSupported"] = "Not supported",
         ["VolumeStatus.Starting"] = "Starting",
+        ["Detail.engine_offline"] = "The drive is attached, but changes are not being recorded because the tracking engine is not running.",
     };
 }

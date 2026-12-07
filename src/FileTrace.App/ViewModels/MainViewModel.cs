@@ -108,7 +108,7 @@ public sealed partial class MainViewModel : ObservableObject
         try
         {
             var (volumes, gaps, svc, status) = await Task.Run(() =>
-                (_env.Queries.GetVolumes(), _env.Queries.GetGaps(limit: 1000).Count, _env.GetServiceState(), _env.GetEngineStatus()));
+                (VolumeCache.WithLiveState(_env.Queries.GetVolumes()), _env.Queries.GetGaps(limit: 1000).Count, _env.GetServiceState(), _env.GetEngineStatus()));
             var connected = volumes.Where(v => v.IsConnected).ToList();
             var tracking = connected.Count(v => v.Status == VolumeStatus.Tracking);
             var limited = connected.Count(v => v.Status == VolumeStatus.Limited);

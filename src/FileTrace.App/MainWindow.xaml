@@ -6,7 +6,7 @@
         MinWidth="980" MinHeight="620" Width="1280" Height="820"
         Background="{DynamicResource Brush.Bg}" FontFamily="{StaticResource Font.Ui}"
         TextOptions.TextFormattingMode="Display" UseLayoutRounding="True" SnapsToDevicePixels="True">
-    <Grid>
+    <Grid Background="{DynamicResource Brush.Bg}">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="236"/>
             <ColumnDefinition/>

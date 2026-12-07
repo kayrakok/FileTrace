@@ -78,7 +78,7 @@ public sealed partial class DrivesViewModel(AppEnvironment env, VolumeCache volu
 
     public override Task RefreshAsync() => RunBusy(async () =>
     {
-        var (list, gaps) = await Task.Run(() => (env.Queries.GetVolumes(), env.Queries.GetGaps(limit: 5000)));
+        var (list, gaps) = await Task.Run(() => (VolumeCache.WithLiveState(env.Queries.GetVolumes()), env.Queries.GetGaps(limit: 5000)));
         volumes.Reload();
         Connected.Clear();
         Offline.Clear();

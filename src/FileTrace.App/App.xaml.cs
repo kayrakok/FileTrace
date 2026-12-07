@@ -136,9 +136,18 @@ public partial class App : Application
 
     public void ExitApplication()
     {
+        if (_exiting) return;
         _exiting = true;
         Window?.Close();
         Shutdown();
+    }
+
+    /// <summary>The user closed the window for good (not hidden to the tray): end the app after the close completes.</summary>
+    public void OnMainWindowClosing()
+    {
+        if (_exiting) return;
+        _exiting = true;
+        Dispatcher.BeginInvoke(() => Shutdown());
     }
 
     protected override void OnExit(ExitEventArgs e)
@@ -209,6 +218,7 @@ public partial class App : Application
             exit = 1;
         }
         BindingErrors.Stop();
+        _exiting = true;
         Shutdown(exit);
     }
 }

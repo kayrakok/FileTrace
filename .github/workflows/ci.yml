@@ -80,9 +80,9 @@ jobs:
             if ($p.ExitCode -ne 0) { if (Test-Path "$out\error.txt") { Get-Content "$out\error.txt" }; throw "screenshot run failed: $($p.ExitCode)" }
           }
           Get-ChildItem $out | Format-Table Name, Length
-          if (Test-Path "$out\error.txt") { Write-Host "::warning::error.txt present"; Get-Content "$out\error.txt" }
+          if (Test-Path "$out\error.txt") { Get-Content "$out\error.txt"; throw "the app reported an error during the screenshot run" }
           # Inline copies so the images can be reviewed from the job log.
-          foreach ($f in Get-ChildItem $out -Filter "dark-tr-*.png") { Write-Host "PNG-BEGIN $($f.Name)"; Write-Host ([Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName))); Write-Host "PNG-END" }
+          foreach ($f in (Get-ChildItem $out -Filter "dark-tr-*.png") + (Get-ChildItem $out -Filter "light-tr-Find.png") + (Get-ChildItem $out -Filter "dark-en-Overview.png")) { Write-Host "PNG-BEGIN $($f.Name)"; Write-Host ([Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName))); Write-Host "PNG-END" }
           if ((Get-Item "$out\binding-errors.txt").Length -gt 0) { Write-Host "::warning::WPF binding errors were reported"; Get-Content "$out\binding-errors.txt" | Select-Object -First 40 }
 
       - name: Installer smoke test (silent install, service, uninstall)

@@ -37,8 +37,9 @@ public sealed partial class OverviewViewModel(AppEnvironment env, VolumeCache vo
             return (q.GetOverview(), q.GetEvents(new EventQuery { Limit = 30, Kinds = Enum.GetValues<Core.Model.FileEventKind>().Where(k => (int)k < 20).ToList() }), q.GetGaps(limit: 5));
         });
         volumes.Reload();
-        TrackedVolumes = $"{stats.TrackedVolumes}";
-        TrackedVolumesDetail = Loc.F("Overview.VolumesDetail", stats.ConnectedVolumes);
+        var all = volumes.All();
+        TrackedVolumes = $"{all.Count(v => v.TrackingEnabled)}";
+        TrackedVolumesDetail = Loc.F("Overview.VolumesDetail", all.Count(v => v.IsConnected));
         TrackedFiles = Format.Number(stats.TrackedFiles);
         Events24h = Format.Number(stats.EventsLast24h);
         Deleted30d = Format.Number(stats.DeletedLast30d);

@@ -37,6 +37,6 @@ public partial class MainWindow : Window
             return;
         }
         base.OnClosing(e);
-        if (!e.Cancel) App.Current.ExitApplication();
+        if (!e.Cancel) App.Current.OnMainWindowClosing();
     }
 }
