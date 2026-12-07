@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/FileTrace.App/FileTrace.App.csproj" />
+    <Project Path="src/FileTrace.Core/FileTrace.Core.csproj" />
+    <Project Path="src/FileTrace.Data/FileTrace.Data.csproj" />
+    <Project Path="src/FileTrace.Engine/FileTrace.Engine.csproj" />
+    <Project Path="src/FileTrace.Platform.Windows/FileTrace.Platform.Windows.csproj" />
+    <Project Path="src/FileTrace.Service/FileTrace.Service.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/FileTrace.Tests/FileTrace.Tests.csproj" />
+  </Folder>
+</Solution>

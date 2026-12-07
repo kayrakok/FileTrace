@@ -153,6 +153,18 @@ public sealed class TraceQueries
         return r.Read() ? MapFile(r) : null;
     }
 
+    /// <summary>Items that were at <paramref name="relPath"/> at any time (current or former location).</summary>
+    public List<TrackedFile> FindByHistoricalPath(long volumeId, string relPath, bool directoriesOnly)
+    {
+        using var c = _db.OpenConnection();
+        using var cmd = c.Cmd($"SELECT {FileColumns} FROM files f WHERE f.volume_id=@v AND f.id IN (SELECT file_id FROM names WHERE rel_path=@p) {(directoriesOnly ? "AND f.is_dir=1" : "")} ORDER BY f.last_seen DESC LIMIT 20;");
+        cmd.P("@v", volumeId).P("@p", relPath);
+        using var r = cmd.ExecuteReader();
+        var list = new List<TrackedFile>();
+        while (r.Read()) list.Add(MapFile(r));
+        return list;
+    }
+
     /// <summary>"Dosyamı Bul" search.</summary>
     public SearchPage Search(SearchQuery q)
     {

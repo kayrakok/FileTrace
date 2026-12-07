@@ -1,0 +1,295 @@
+<UserControl x:Class="FileTrace.App.Views.FindView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:FileTrace.App.Views"
+             xmlns:l="clr-namespace:FileTrace.App.Localization">
+    <DockPanel>
+        <!-- Search bar -->
+        <StackPanel DockPanel.Dock="Top">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox x:Name="Query" Style="{StaticResource SearchBox}" Text="{Binding NameText, UpdateSourceTrigger=PropertyChanged}"
+                         Tag="{l:T Find.Placeholder}" AutomationProperties.Name="{l:T Find.Placeholder}">
+                    <TextBox.InputBindings>
+                        <KeyBinding Key="Return" Command="{Binding SearchCommand}"/>
+                    </TextBox.InputBindings>
+                </TextBox>
+                <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" Margin="14,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False"/>
+                <ToggleButton Grid.Column="1" Margin="10,0,0,0" MinHeight="46" IsChecked="{Binding ShowFilters}" Padding="14,0">
+                    <ToggleButton.Template>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border x:Name="b" CornerRadius="6" Background="{DynamicResource Brush.Surface2}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xE71C;" Style="{StaticResource Icon}" Margin="0,0,8,0"/>
+                                    <TextBlock Text="{l:T Find.Filters}" Foreground="{DynamicResource Brush.Text}" FontSize="13" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="b" Property="Background" Value="{DynamicResource Brush.Hover}"/>
+                                </Trigger>
+                                <Trigger Property="IsChecked" Value="True">
+                                    <Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource Brush.Accent}"/>
+                                    <Setter TargetName="b" Property="Background" Value="{DynamicResource Brush.AccentSoft}"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </ToggleButton.Template>
+                </ToggleButton>
+                <Button Grid.Column="2" Style="{StaticResource Button.Primary}" Content="{l:T Find.Search}" Command="{Binding SearchCommand}" Margin="10,0,0,0" MinHeight="46" Padding="24,0"/>
+            </Grid>
+
+            <!-- Filters -->
+            <Border Style="{StaticResource Card}" Margin="0,10,0,0" Padding="16,14" Visibility="{Binding ShowFilters, Converter={StaticResource BoolToVis}}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition/>
+                        <ColumnDefinition Width="14"/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="12"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="{l:T Find.OldFolder}" Style="{StaticResource Text.Caption}" Margin="0,0,0,5"/>
+                    <TextBox Grid.Row="1" Text="{Binding FolderText, UpdateSourceTrigger=PropertyChanged}" Tag="{l:T Find.OldFolderHint}"/>
+                    <TextBlock Grid.Column="2" Text="{l:T Find.Extension}" Style="{StaticResource Text.Caption}" Margin="0,0,0,5"/>
+                    <TextBox Grid.Column="2" Grid.Row="1" Text="{Binding Extension, UpdateSourceTrigger=PropertyChanged}" Tag="{l:T Find.ExtensionHint}"/>
+                    <TextBlock Grid.Column="4" Text="{l:T Find.Drive}" Style="{StaticResource Text.Caption}" Margin="0,0,0,5"/>
+                    <ComboBox Grid.Column="4" Grid.Row="1" ItemsSource="{Binding Volumes}" SelectedItem="{Binding Volume}"/>
+                    <TextBlock Grid.Column="6" Text="{l:T Find.State}" Style="{StaticResource Text.Caption}" Margin="0,0,0,5"/>
+                    <ComboBox Grid.Column="6" Grid.Row="1" ItemsSource="{Binding States}" SelectedItem="{Binding State}"/>
+
+                    <TextBlock Grid.Row="3" Text="{l:T Find.Date}" Style="{StaticResource Text.Caption}" Margin="0,0,0,5"/>
+                    <ComboBox Grid.Row="4" ItemsSource="{Binding DatePresets}" SelectedItem="{Binding DatePreset}"/>
+                    <TextBlock Grid.Row="3" Grid.Column="2" Text="{l:T Find.Size}" Style="{StaticResource Text.Caption}" Margin="0,0,0,5"/>
+                    <Grid Grid.Row="4" Grid.Column="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Text="{Binding MinSizeMb, UpdateSourceTrigger=PropertyChanged}" Tag="{l:T Find.MinMb}"/>
+                        <TextBlock Grid.Column="1" Text="–" Style="{StaticResource Text.Muted}" Margin="6,0" VerticalAlignment="Center"/>
+                        <TextBox Grid.Column="2" Text="{Binding MaxSizeMb, UpdateSourceTrigger=PropertyChanged}" Tag="{l:T Find.MaxMb}"/>
+                    </Grid>
+                    <StackPanel Grid.Row="3" Grid.RowSpan="2" Grid.Column="4" VerticalAlignment="Bottom">
+                        <CheckBox Content="{l:T Find.IncludeFolders}" IsChecked="{Binding IncludeFolders}" Margin="0,0,0,8"/>
+                    </StackPanel>
+                    <StackPanel Grid.Row="3" Grid.RowSpan="2" Grid.Column="6" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                        <Button Style="{StaticResource Button.Ghost}" Content="{l:T Find.ClearFilters}" Command="{Binding ClearFiltersCommand}"/>
+                    </StackPanel>
+                    <Grid Grid.Row="5" Grid.ColumnSpan="3" Margin="0,10,0,0" Visibility="{Binding IsCustomDate, Converter={StaticResource BoolToVis}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="14"/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Text="{Binding FromText, UpdateSourceTrigger=PropertyChanged}" Tag="{l:T Date.FromHint}"/>
+                        <TextBox Grid.Column="2" Text="{Binding ToText, UpdateSourceTrigger=PropertyChanged}" Tag="{l:T Date.ToHint}"/>
+                    </Grid>
+                </Grid>
+            </Border>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PageStatus}" Focusable="False" Margin="0,10,0,0"/>
+        </StackPanel>
+
+        <!-- Before first search -->
+        <Grid>
+            <v:EmptyState Glyph="&#xE721;" Title="{l:T Find.IntroTitle}" Text="{l:T Find.IntroText}"
+                          Visibility="{Binding HasSearched, Converter={StaticResource NotVis}}"/>
+
+            <Grid Visibility="{Binding HasSearched, Converter={StaticResource BoolToVis}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="5*" MinWidth="320"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="6*" MinWidth="380"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Results -->
+                <Border Style="{StaticResource Card}" Padding="6,12,6,6">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="{Binding ResultSummary}" Style="{StaticResource Text.Caption}" Margin="10,0,10,8"/>
+                        <Button DockPanel.Dock="Bottom" Content="{l:T Common.LoadMore}" Command="{Binding LoadMoreCommand}" HorizontalAlignment="Center" Margin="0,8,0,4"
+                                Visibility="{Binding CanLoadMore, Converter={StaticResource BoolToVis}}"/>
+                        <Grid>
+                            <ListBox Style="{StaticResource CardList}" ItemsSource="{Binding Results}" SelectedItem="{Binding Selected}"
+                                     AutomationProperties.Name="{l:T Find.ResultsList}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <ContentControl Style="{StaticResource ToneIcon}" Content="{Binding Glyph}" Tag="{Binding StateTone}" Margin="0,0,12,0"/>
+                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Body}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock Text="{Binding Location}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis" ToolTip="{Binding FullPath}"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Margin="10,0,0,0" HorizontalAlignment="Right">
+                                                <ContentControl Style="{StaticResource Badge}" Content="{Binding StateText}" Tag="{Binding StateTone}" HorizontalAlignment="Right"/>
+                                                <TextBlock Text="{Binding Size}" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" Margin="0,4,0,0"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <v:EmptyState Glyph="&#xE11A;" Title="{l:T Find.NoResults}" Text="{l:T Find.NoResultsText}"
+                                          Visibility="{Binding Results.Count, Converter={StaticResource NotVis}}"/>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+
+                <!-- Detail -->
+                <Border Grid.Column="2" Style="{StaticResource Card}" Padding="0">
+                    <Grid>
+                        <v:EmptyState Glyph="&#xE8A5;" Title="{l:T Find.SelectTitle}" Text="{l:T Find.SelectText}"
+                                      Visibility="{Binding Detail, Converter={StaticResource NotVis}}"/>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" DataContext="{Binding Detail}"
+                                      Visibility="{Binding Converter={StaticResource Vis}}">
+                            <StackPanel Margin="20,18">
+                                <!-- Title -->
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource Text.H2}" TextWrapping="Wrap"/>
+                                <WrapPanel Margin="0,8,0,0">
+                                    <ContentControl Style="{StaticResource Badge}" Content="{Binding ExistsText}" Tag="{Binding ExistsTone}" Margin="0,0,6,4"/>
+                                    <ContentControl Style="{StaticResource Badge}" Content="{Binding StateText}" Tag="{Binding StateTone}" Margin="0,0,6,4"/>
+                                    <ContentControl Style="{StaticResource Badge}" Tag="{Binding ConfidenceTone}" Margin="0,0,6,4">
+                                        <TextBlock>
+                                            <Run Text="{l:T Detail.Confidence}"/><Run Text=": "/><Run Text="{Binding ConfidenceText, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </ContentControl>
+                                </WrapPanel>
+
+                                <!-- Last known location -->
+                                <Border Style="{StaticResource Inset}" Margin="0,12,0,0">
+                                    <StackPanel>
+                                        <TextBlock Text="{l:T Detail.LastKnown}" Style="{StaticResource Text.Overline}"/>
+                                        <TextBlock Text="{Binding CurrentPath}" Style="{StaticResource Text.Path}" TextWrapping="Wrap" Margin="0,6,0,10" FontSize="13.5"/>
+                                        <WrapPanel>
+                                            <Button Style="{StaticResource Button.Primary}" Content="{l:T Detail.ShowInExplorer}" Margin="0,0,8,0"
+                                                    Command="{Binding DataContext.OpenLocationCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    IsEnabled="{Binding ExistsNow}"/>
+                                            <Button Content="{l:T Detail.CopyPath}" Margin="0,0,8,0"
+                                                    Command="{Binding DataContext.CopyPathCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                            <Button Style="{StaticResource Button.Ghost}" Content="{l:T Detail.FullTimeline}"
+                                                    Command="{Binding DataContext.OpenTimelineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                            <Button Style="{StaticResource Button.Ghost}" Content="{l:T Detail.OpenRecycle}" Visibility="{Binding InRecycleBin, Converter={StaticResource BoolToVis}}"
+                                                    Command="{Binding DataContext.OpenDeletedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                        </WrapPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Honesty note -->
+                                <Border Margin="0,10,0,0" Padding="12,9" CornerRadius="8" Background="{DynamicResource Brush.WarningSoft}"
+                                        Visibility="{Binding Honesty, Converter={StaticResource Vis}}">
+                                    <DockPanel>
+                                        <TextBlock Text="&#xE946;" Style="{StaticResource Icon}" Foreground="{DynamicResource Brush.Warning}" Margin="0,0,10,0" VerticalAlignment="Top"/>
+                                        <TextBlock Text="{Binding Honesty}" Style="{StaticResource Text.Body}" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </Border>
+                                <Border Margin="0,8,0,0" Padding="12,9" CornerRadius="8" Background="{DynamicResource Brush.AccentSoft}"
+                                        Visibility="{Binding HasLink, Converter={StaticResource BoolToVis}}">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Link}" Content="{l:T Detail.OpenLinked}"
+                                                Command="{Binding DataContext.OpenLinkedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
+                                        <TextBlock Text="&#xE71B;" Style="{StaticResource Icon}" Foreground="{DynamicResource Brush.Accent}" Margin="0,0,10,0"/>
+                                        <TextBlock Text="{Binding LinkText}" Style="{StaticResource Text.Body}" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </Border>
+                                <Border Margin="0,8,0,0" Padding="12,9" CornerRadius="8" Background="{DynamicResource Brush.MutedSoft}"
+                                        Visibility="{Binding HasGapWarning, Converter={StaticResource BoolToVis}}">
+                                    <DockPanel>
+                                        <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" Margin="0,0,10,0"/>
+                                        <TextBlock Text="{Binding GapWarning}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap"/>
+                                    </DockPanel>
+                                </Border>
+
+                                <!-- Facts -->
+                                <UniformGrid Columns="2" Margin="0,14,0,0">
+                                    <StackPanel Margin="0,0,0,10">
+                                        <TextBlock Text="{l:T Detail.FirstSeen}" Style="{StaticResource Text.Caption}"/>
+                                        <TextBlock Text="{Binding FirstSeen}" Style="{StaticResource Text.Body}"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,0,10">
+                                        <TextBlock Text="{l:T Detail.LastSeen}" Style="{StaticResource Text.Caption}"/>
+                                        <TextBlock Text="{Binding LastSeen}" Style="{StaticResource Text.Body}"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,0,10">
+                                        <TextBlock Text="{l:T Detail.Size}" Style="{StaticResource Text.Caption}"/>
+                                        <TextBlock Text="{Binding Size}" Style="{StaticResource Text.Body}"/>
+                                    </StackPanel>
+                                    <StackPanel Margin="0,0,0,10">
+                                        <TextBlock Text="{l:T Detail.Drive}" Style="{StaticResource Text.Caption}"/>
+                                        <TextBlock Text="{Binding Drive}" Style="{StaticResource Text.Body}"/>
+                                    </StackPanel>
+                                </UniformGrid>
+                                <StackPanel Visibility="{Binding HasOldNames, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
+                                    <TextBlock Text="{l:T Detail.OldNames}" Style="{StaticResource Text.Caption}"/>
+                                    <TextBlock Text="{Binding OldNamesText}" Style="{StaticResource Text.Body}" TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <StackPanel Visibility="{Binding HasHash, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
+                                    <TextBlock Text="SHA-256" Style="{StaticResource Text.Caption}"/>
+                                    <TextBox Text="{Binding Hash, Mode=OneWay}" IsReadOnly="True" FontFamily="{StaticResource Font.Mono}" FontSize="11.5" MinHeight="0" Padding="6,4"/>
+                                </StackPanel>
+
+                                <!-- Location history -->
+                                <TextBlock Text="{l:T Detail.Locations}" Style="{StaticResource Text.H3}" Margin="0,8,0,8"/>
+                                <ItemsControl ItemsSource="{Binding Locations}" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="18"/>
+                                                    <ColumnDefinition/>
+                                                </Grid.ColumnDefinitions>
+                                                <Ellipse Width="8" Height="8" VerticalAlignment="Top" Margin="0,5,0,0" HorizontalAlignment="Left">
+                                                    <Ellipse.Style>
+                                                        <Style TargetType="Ellipse">
+                                                            <Setter Property="Fill" Value="{DynamicResource Brush.TextFaint}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                                                    <Setter Property="Fill" Value="{DynamicResource Brush.Accent}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Ellipse.Style>
+                                                </Ellipse>
+                                                <StackPanel Grid.Column="1">
+                                                    <TextBlock Text="{Binding Path}" Style="{StaticResource Text.Path}" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="{Binding Period}" Style="{StaticResource Text.Caption}"/>
+                                                </StackPanel>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- Events -->
+                                <TextBlock Text="{l:T Detail.History}" Style="{StaticResource Text.H3}" Margin="0,10,0,6"/>
+                                <ItemsControl ItemsSource="{Binding Events}" ItemTemplate="{StaticResource EventRow}" Focusable="False">
+                                    <ItemsControl.ItemContainerStyle>
+                                        <Style TargetType="ContentPresenter">
+                                            <Setter Property="Margin" Value="0,6"/>
+                                        </Style>
+                                    </ItemsControl.ItemContainerStyle>
+                                </ItemsControl>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</UserControl>

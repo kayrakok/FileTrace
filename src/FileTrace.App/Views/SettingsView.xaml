@@ -1,0 +1,254 @@
+<UserControl x:Class="FileTrace.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:l="clr-namespace:FileTrace.App.Localization">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Top">
+            <Border Margin="0,0,0,10" Padding="12,9" CornerRadius="8" Visibility="{Binding Message, Converter={StaticResource Vis}}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{DynamicResource Brush.SuccessSoft}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding MessageTone}" Value="danger">
+                                <Setter Property="Background" Value="{DynamicResource Brush.DangerSoft}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding Message}" Style="{StaticResource Text.Body}" TextWrapping="Wrap"/>
+            </Border>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PageStatus}" Focusable="False"/>
+        </StackPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid MaxWidth="880" HorizontalAlignment="Left">
+            <StackPanel>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="{l:T Settings.Tracking}" Style="{StaticResource Text.H3}" Margin="0,0,0,4"/>
+                    <DockPanel Margin="0,8">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Toggle}" IsChecked="{Binding AutoTrackNewVolumes}" AutomationProperties.Name="{l:T Settings.AutoTrack}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                        <StackPanel>
+                            <TextBlock Text="{l:T Settings.AutoTrack}" Style="{StaticResource Text.Body}"/>
+                            <TextBlock Text="{l:T Settings.AutoTrackHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,8">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Toggle}" IsChecked="{Binding CreateJournalIfMissing}" AutomationProperties.Name="{l:T Settings.CreateJournal}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                        <StackPanel>
+                            <TextBlock Text="{l:T Settings.CreateJournal}" Style="{StaticResource Text.Body}"/>
+                            <TextBlock Text="{l:T Settings.CreateJournalHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,8">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Toggle}" IsChecked="{Binding ImportJournalHistory}" AutomationProperties.Name="{l:T Settings.ImportHistory}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                        <StackPanel>
+                            <TextBlock Text="{l:T Settings.ImportHistory}" Style="{StaticResource Text.Body}"/>
+                            <TextBlock Text="{l:T Settings.ImportHistoryHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,8">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Toggle}" IsChecked="{Binding SnapshotNonNtfsDrives}" AutomationProperties.Name="{l:T Settings.Snapshot}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                        <StackPanel>
+                            <TextBlock Text="{l:T Settings.Snapshot}" Style="{StaticResource Text.Body}"/>
+                            <TextBlock Text="{l:T Settings.SnapshotHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,8">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Toggle}" IsChecked="{Binding HashEnabled}" AutomationProperties.Name="{l:T Settings.Hash}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                        <StackPanel>
+                            <TextBlock Text="{l:T Settings.Hash}" Style="{StaticResource Text.Body}"/>
+                            <TextBlock Text="{l:T Settings.HashHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,8">
+                        <ComboBox DockPanel.Dock="Right" Width="200" ItemsSource="{Binding HashOptions}" SelectedItem="{Binding HashMax}" AutomationProperties.Name="{l:T Settings.HashMax}" Margin="16,0,0,0"/>
+                        <StackPanel>
+                            <TextBlock Text="{l:T Settings.HashMax}" Style="{StaticResource Text.Body}"/>
+                            <TextBlock Text="{l:T Settings.HashMaxHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,8">
+                        <ComboBox DockPanel.Dock="Right" Width="200" ItemsSource="{Binding RetentionOptions}" SelectedItem="{Binding Retention}" AutomationProperties.Name="{l:T Settings.Retention}" Margin="16,0,0,0"/>
+                        <StackPanel>
+                            <TextBlock Text="{l:T Settings.Retention}" Style="{StaticResource Text.Body}"/>
+                            <TextBlock Text="{l:T Settings.RetentionHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="{l:T Settings.Volumes}" Style="{StaticResource Text.H3}" Margin="0,0,0,4"/>
+                    <TextBlock Text="{l:T Settings.VolumesHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,6"/>
+                    <ItemsControl ItemsSource="{Binding VolumeToggles}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Margin="0,6">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Toggle}" IsChecked="{Binding Enabled}" AutomationProperties.Name="{Binding Name}"/>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Body}"/>
+                                        <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Caption}"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="{l:T Settings.Exclusions}" Style="{StaticResource Text.H3}" Margin="0,0,0,4"/>
+                    <TextBlock Text="{l:T Settings.ExclusionsHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,6"/>
+                    <TextBlock Text="{l:T Settings.ExcludedFolders}" Style="{StaticResource Text.Body}" Margin="0,6,0,0"/>
+                    <ItemsControl ItemsSource="{Binding ExcludedFolders}" Focusable="False" Margin="0,8,0,0">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource Brush.Surface2}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="14" Padding="10,3,4,3" Margin="0,0,6,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding}" Style="{StaticResource Text.Path}" VerticalAlignment="Center"/>
+                                        <Button Style="{StaticResource Button.Ghost}" Padding="5,1" MinHeight="0" Margin="4,0,0,0" ToolTip="{l:T Common.Remove}"
+                                                Command="{Binding DataContext.RemoveFolderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                            <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="10"/>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <DockPanel Margin="0,4,0,0">
+                        <Button DockPanel.Dock="Right" Content="{l:T Common.Add}" Command="{Binding AddFolderCommand}" Margin="8,0,0,0"/>
+                        <TextBox Text="{Binding NewFolder, UpdateSourceTrigger=PropertyChanged}" Tag="{l:T Settings.FolderHint}">
+                            <TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding AddFolderCommand}"/></TextBox.InputBindings>
+                        </TextBox>
+                    </DockPanel>
+                    <TextBlock Text="{l:T Settings.ExcludedExtensions}" Style="{StaticResource Text.Body}" Margin="0,14,0,0"/>
+                    <ItemsControl ItemsSource="{Binding ExcludedExtensions}" Focusable="False" Margin="0,8,0,0">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="{DynamicResource Brush.Surface2}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="14" Padding="10,3,4,3" Margin="0,0,6,6">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="{Binding}" Style="{StaticResource Text.Path}" VerticalAlignment="Center"/>
+                                        <Button Style="{StaticResource Button.Ghost}" Padding="5,1" MinHeight="0" Margin="4,0,0,0" ToolTip="{l:T Common.Remove}"
+                                                Command="{Binding DataContext.RemoveExtensionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                            <TextBlock Text="&#xE711;" Style="{StaticResource Icon}" FontSize="10"/>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <DockPanel Margin="0,4,0,0">
+                        <Button DockPanel.Dock="Right" Content="{l:T Common.Add}" Command="{Binding AddExtensionCommand}" Margin="8,0,0,0"/>
+                        <TextBox Text="{Binding NewExtension, UpdateSourceTrigger=PropertyChanged}" Tag="{l:T Settings.ExtensionHint}">
+                            <TextBox.InputBindings><KeyBinding Key="Return" Command="{Binding AddExtensionCommand}"/></TextBox.InputBindings>
+                        </TextBox>
+                    </DockPanel>
+                    <WrapPanel><Button Style="{StaticResource Button.Ghost}" Content="{l:T Settings.RestoreDefaults}" Command="{Binding RestoreDefaultExclusionsCommand}" Margin="0,8,8,0"/></WrapPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="{l:T Settings.App}" Style="{StaticResource Text.H3}" Margin="0,0,0,4"/>
+                    <DockPanel Margin="0,8">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Toggle}" IsChecked="{Binding StartWithWindows}" AutomationProperties.Name="{l:T Settings.StartWithWindows}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                        <StackPanel>
+                            <TextBlock Text="{l:T Settings.StartWithWindows}" Style="{StaticResource Text.Body}"/>
+                            <TextBlock Text="{l:T Settings.StartWithWindowsHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,8">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Toggle}" IsChecked="{Binding RunInBackground}" AutomationProperties.Name="{l:T Settings.Background}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                        <StackPanel>
+                            <TextBlock Text="{l:T Settings.Background}" Style="{StaticResource Text.Body}"/>
+                            <TextBlock Text="{l:T Settings.BackgroundHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,8">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Toggle}" IsChecked="{Binding Notifications}" AutomationProperties.Name="{l:T Settings.Notifications}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                        <StackPanel>
+                            <TextBlock Text="{l:T Settings.Notifications}" Style="{StaticResource Text.Body}"/>
+                            <TextBlock Text="{l:T Settings.NotificationsHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,8">
+                        <ComboBox DockPanel.Dock="Right" Width="200" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" AutomationProperties.Name="{l:T Settings.Theme}" Margin="16,0,0,0"/>
+                        <StackPanel>
+                            <TextBlock Text="{l:T Settings.Theme}" Style="{StaticResource Text.Body}"/>
+                            <TextBlock Text="{l:T Settings.ThemeHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,8">
+                        <ComboBox DockPanel.Dock="Right" Width="200" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" AutomationProperties.Name="{l:T Settings.Language}" Margin="16,0,0,0"/>
+                        <StackPanel>
+                            <TextBlock Text="{l:T Settings.Language}" Style="{StaticResource Text.Body}"/>
+                            <TextBlock Text="{l:T Settings.LanguageHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="{l:T Settings.Privacy}" Style="{StaticResource Text.H3}" Margin="0,0,0,4"/>
+                    <TextBlock Text="{l:T Settings.PrivacyHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,6"/>
+                    <DockPanel Margin="0,8">
+                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Toggle}" IsChecked="{Binding RedactPaths}" AutomationProperties.Name="{l:T Settings.Redact}" VerticalAlignment="Center" Margin="16,0,0,0"/>
+                        <StackPanel>
+                            <TextBlock Text="{l:T Settings.Redact}" Style="{StaticResource Text.Body}"/>
+                            <TextBlock Text="{l:T Settings.RedactHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <DockPanel Margin="0,8">
+                        <ComboBox DockPanel.Dock="Right" Width="200" ItemsSource="{Binding LogLevels}" SelectedItem="{Binding LogLevel}" AutomationProperties.Name="{l:T Settings.LogLevel}" Margin="16,0,0,0"/>
+                        <StackPanel>
+                            <TextBlock Text="{l:T Settings.LogLevel}" Style="{StaticResource Text.Body}"/>
+                            <TextBlock Text="{l:T Settings.LogLevelHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </DockPanel>
+                    <WrapPanel><Button Content="{l:T Settings.DeleteFolderHistory}" Command="{Binding DeleteFolderHistoryCommand}" Margin="0,8,8,0"/><Button Style="{StaticResource Button.Danger}" Content="{l:T Settings.DeleteAll}" Command="{Binding DeleteAllHistoryCommand}" Margin="0,8,8,0"/><Button Style="{StaticResource Button.Ghost}" Content="{l:T Settings.OpenLogs}" Command="{Binding OpenLogsCommand}" Margin="0,8,8,0"/></WrapPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="{l:T Settings.Database}" Style="{StaticResource Text.H3}" Margin="0,0,0,4"/>
+                    <Grid Margin="0,6,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions>
+                        <TextBlock Text="{l:T Settings.DbPath}" Style="{StaticResource Text.Caption}" Margin="0,3,16,3"/>
+                        <TextBlock Grid.Column="1" Text="{Binding DatabasePath}" Style="{StaticResource Text.Path}" TextWrapping="Wrap" Margin="0,3"/>
+                        <TextBlock Grid.Row="1" Text="{l:T Settings.DbSize}" Style="{StaticResource Text.Caption}" Margin="0,3,16,3"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding DatabaseSize}" Style="{StaticResource Text.Body}" Margin="0,3"/>
+                        <TextBlock Grid.Row="2" Text="{l:T Settings.DataFolder}" Style="{StaticResource Text.Caption}" Margin="0,3,16,3"/>
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding DataFolder}" Style="{StaticResource Text.Path}" TextWrapping="Wrap" Margin="0,3"/>
+                        <TextBlock Grid.Row="3" Text="{l:T Settings.RunMode}" Style="{StaticResource Text.Caption}" Margin="0,3,16,3"/>
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding ModeText}" Style="{StaticResource Text.Body}" Margin="0,3"/>
+                    </Grid>
+                    <WrapPanel Margin="0,6,0,0"><Button Style="{StaticResource Button.Primary}" Content="{l:T Settings.Backup}" Command="{Binding BackupCommand}" Margin="0,8,8,0"/><Button Content="{l:T Settings.Restore}" Command="{Binding RestoreCommand}" Margin="0,8,8,0"/><Button Content="{l:T Settings.MoveDb}" Command="{Binding MoveDatabaseCommand}" Margin="0,8,8,0"/><Button Content="{l:T Settings.CheckIntegrity}" Command="{Binding CheckIntegrityCommand}" Margin="0,8,8,0"/><Button Style="{StaticResource Button.Ghost}" Content="{l:T Settings.Optimize}" Command="{Binding OptimizeCommand}" Margin="0,8,8,0"/><Button Style="{StaticResource Button.Ghost}" Content="{l:T Settings.OpenDataFolder}" Command="{Binding OpenDataFolderCommand}" Margin="0,8,8,0"/></WrapPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="{l:T Settings.Export}" Style="{StaticResource Text.H3}" Margin="0,0,0,4"/>
+                    <TextBlock Text="{l:T Settings.ExportHint}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,6"/>
+                    <WrapPanel><Button Content="{l:T Settings.ExportCsv}" Command="{Binding ExportCsvCommand}" Margin="0,8,8,0"/><Button Content="{l:T Settings.ExportJson}" Command="{Binding ExportJsonCommand}" Margin="0,8,8,0"/><Button Style="{StaticResource Button.Ghost}" Content="{l:T Settings.ExportSettings}" Command="{Binding ExportSettingsCommand}" Margin="0,8,8,0"/><Button Style="{StaticResource Button.Ghost}" Content="{l:T Settings.ImportSettings}" Command="{Binding ImportSettingsCommand}" Margin="0,8,8,0"/></WrapPanel>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                <StackPanel>
+                    <TextBlock Text="{l:T Settings.About}" Style="{StaticResource Text.H3}" Margin="0,0,0,4"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <Image Source="/FileTrace;component/Assets/FileTrace.png" Width="40" Height="40" Margin="0,0,12,0"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding VersionText}" Style="{StaticResource Text.Body}" FontWeight="SemiBold"/>
+                            <TextBlock Text="{l:T Settings.AboutText}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <WrapPanel><Button Style="{StaticResource Button.Ghost}" Content="{l:T Settings.License}" Command="{Binding OpenLicenseCommand}" Margin="0,8,8,0"/></WrapPanel>
+                </StackPanel>
+            </Border>
+            </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

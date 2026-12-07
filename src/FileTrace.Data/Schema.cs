@@ -77,11 +77,12 @@ internal static class Schema
             id INTEGER PRIMARY KEY,
             file_id INTEGER NOT NULL,
             name TEXT NOT NULL,
-            rel_path TEXT NOT NULL,
+            rel_path TEXT NOT NULL COLLATE PATH,
             from_time INTEGER NOT NULL,
             to_time INTEGER
         );
         CREATE INDEX ix_names_file ON names(file_id, from_time);
+        CREATE INDEX ix_names_path ON names(rel_path);
         CREATE VIRTUAL TABLE names_fts USING fts5(name, rel_path, content='names', content_rowid='id', tokenize='trigram');
         CREATE TRIGGER names_ai AFTER INSERT ON names BEGIN
             INSERT INTO names_fts(rowid, name, rel_path) VALUES (new.id, new.name, new.rel_path);

@@ -1,0 +1,141 @@
+<UserControl x:Class="FileTrace.App.Views.OverviewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:FileTrace.App.Views"
+             xmlns:l="clr-namespace:FileTrace.App.Localization">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PageStatus}" Focusable="False"/>
+
+            <!-- Quick search -->
+            <Border Style="{StaticResource Card}" Padding="22,20">
+                <StackPanel>
+                    <TextBlock Text="{l:T Overview.SearchTitle}" Style="{StaticResource Text.H2}"/>
+                    <TextBlock Text="{l:T Overview.SearchHint}" Style="{StaticResource Text.Muted}" Margin="0,4,0,14"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Style="{StaticResource SearchBox}" Text="{Binding QuickSearch, UpdateSourceTrigger=PropertyChanged}"
+                                 Tag="{l:T Overview.SearchPlaceholder}" AutomationProperties.Name="{l:T Overview.SearchTitle}">
+                            <TextBox.InputBindings>
+                                <KeyBinding Key="Return" Command="{Binding SearchCommand}"/>
+                            </TextBox.InputBindings>
+                        </TextBox>
+                        <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" Margin="14,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False"/>
+                        <Button Grid.Column="1" Style="{StaticResource Button.Primary}" Content="{l:T Overview.SearchButton}" Command="{Binding SearchCommand}"
+                                Margin="10,0,0,0" MinHeight="46" Padding="22,0"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Stats -->
+            <UniformGrid Columns="4" Margin="-6,14,-6,0">
+                <Border Style="{StaticResource Card}" Margin="6">
+                    <StackPanel>
+                        <TextBlock Text="{l:T Overview.StatVolumes}" Style="{StaticResource Text.Overline}"/>
+                        <TextBlock Text="{Binding TrackedVolumes}" Style="{StaticResource Text.Stat}" Margin="0,8,0,2"/>
+                        <TextBlock Text="{Binding TrackedVolumesDetail}" Style="{StaticResource Text.Caption}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="6">
+                    <StackPanel>
+                        <TextBlock Text="{l:T Overview.StatFiles}" Style="{StaticResource Text.Overline}"/>
+                        <TextBlock Text="{Binding TrackedFiles}" Style="{StaticResource Text.Stat}" Margin="0,8,0,2"/>
+                        <TextBlock Text="{l:T Overview.StatFilesDetail}" Style="{StaticResource Text.Caption}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="6">
+                    <StackPanel>
+                        <TextBlock Text="{l:T Overview.StatEvents}" Style="{StaticResource Text.Overline}"/>
+                        <TextBlock Text="{Binding Events24h}" Style="{StaticResource Text.Stat}" Margin="0,8,0,2"/>
+                        <TextBlock Text="{l:T Overview.StatEventsDetail}" Style="{StaticResource Text.Caption}"/>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource Card}" Margin="6">
+                    <StackPanel>
+                        <TextBlock Text="{l:T Overview.StatDeleted}" Style="{StaticResource Text.Overline}"/>
+                        <TextBlock Text="{Binding Deleted30d}" Style="{StaticResource Text.Stat}" Margin="0,8,0,2"/>
+                        <Button Style="{StaticResource Button.Link}" Content="{l:T Overview.SeeDeleted}" Command="{Binding GoCommand}" CommandParameter="Deleted" HorizontalAlignment="Left"/>
+                    </StackPanel>
+                </Border>
+            </UniformGrid>
+
+            <!-- Gap warning -->
+            <Border Margin="0,8,0,0" Padding="14,11" CornerRadius="8" BorderThickness="1" Background="{DynamicResource Brush.WarningSoft}"
+                    BorderBrush="{DynamicResource Brush.Warning}" Visibility="{Binding HasGaps, Converter={StaticResource BoolToVis}}">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="{l:T Overview.SeeTimeline}" Command="{Binding GoCommand}" CommandParameter="Timeline"/>
+                    <TextBlock Text="&#xE7BA;" Style="{StaticResource Icon}" Foreground="{DynamicResource Brush.Warning}" Margin="0,0,10,0"/>
+                    <TextBlock Text="{Binding GapText}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                </DockPanel>
+            </Border>
+
+            <Grid Margin="0,14,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*"/>
+                    <ColumnDefinition Width="14"/>
+                    <ColumnDefinition Width="*" MinWidth="260"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- Recent activity -->
+                <Border Style="{StaticResource Card}" Padding="8,16,8,8">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="10,0,10,10">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Link}" Content="{l:T Overview.AllActivity}" Command="{Binding GoCommand}" CommandParameter="Timeline"/>
+                            <TextBlock Text="{l:T Overview.Recent}" Style="{StaticResource Text.H3}"/>
+                        </DockPanel>
+                        <Grid>
+                            <ItemsControl ItemsSource="{Binding Recent}" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Command="{Binding DataContext.OpenEventCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                Style="{StaticResource Button.Ghost}" HorizontalContentAlignment="Stretch" Padding="10,8" Margin="0,1">
+                                            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource EventRow}"/>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <v:EmptyState Glyph="&#xE81C;" Title="{l:T Overview.EmptyTitle}" Text="{l:T Overview.EmptyText}" Margin="0,30"
+                                          Visibility="{Binding HasRecent, Converter={StaticResource NotVis}}"/>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+
+                <!-- Drives -->
+                <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,12">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Link}" Content="{l:T Overview.Manage}" Command="{Binding GoCommand}" CommandParameter="Drives"/>
+                            <TextBlock Text="{l:T Overview.Drives}" Style="{StaticResource Text.H3}"/>
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Drives}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,6">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <ContentControl Style="{StaticResource ToneIcon}" Content="{Binding Glyph}" Tag="{Binding Tone}" Margin="0,0,10,0"/>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Body}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis"/>
+                                        </StackPanel>
+                                        <ContentControl Grid.Column="2" Style="{StaticResource Badge}" Content="{Binding StatusText}" Tag="{Binding Tone}" Margin="8,0,0,0"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Text="{l:T Overview.NoDrives}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap"
+                                   Visibility="{Binding Drives.Count, Converter={StaticResource NotVis}}"/>
+                        <Border Style="{StaticResource Separator}"/>
+                        <TextBlock Text="{l:T Overview.PrivacyNote}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

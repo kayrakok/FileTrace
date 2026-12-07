@@ -332,7 +332,7 @@ public sealed class TrackingEngine : IDisposable
             };
             _dataWatcher.Changed += h;
             _dataWatcher.Created += h;
-            _dataWatcher.Renamed += (_, e) => h(null, e);
+            _dataWatcher.Renamed += (sender, e) => h(sender!, e);
             _dataWatcher.EnableRaisingEvents = true;
         }
         catch (Exception ex)
