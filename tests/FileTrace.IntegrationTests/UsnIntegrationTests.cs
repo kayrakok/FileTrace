@@ -174,13 +174,21 @@ public class UsnIntegrationTests
         File.WriteAllText(r + "baslangic.txt", "1");
         EngineHost.WaitFor(() => host.Q.FindByPath(host.Volume(Label).Id, "baslangic.txt") is not null);
         host.Stop();
+        var cursor = host.Volume(Label).NextUsn ?? throw new InvalidOperationException("the engine saved no journal cursor");
 
+        // Churn until Windows has really dropped the records after the saved cursor. How much is needed
+        // varies: NTFS trims the journal in allocation-sized steps, so a fixed count is not reliable.
         Directory.CreateDirectory(r + "Yuk");
-        for (var i = 0; i < 6000; i++)
+        var n = 0;
+        while (VirtualDisk.FirstUsn(disk.Letter) <= cursor)
         {
-            var p = Path.Combine(r, "Yuk", $"dosya-{i:D5}-uzun-bir-ad-ile.txt");
-            File.WriteAllText(p, "x");
-            File.Delete(p);
+            Assert.True(n < 60_000, $"journal did not wrap after {n} operations (cursor {cursor}, first {VirtualDisk.FirstUsn(disk.Letter)})");
+            for (var i = 0; i < 2000; i++, n++)
+            {
+                var p = Path.Combine(r, "Yuk", $"dosya-{n:D5}-uzun-bir-ad-ile.txt");
+                File.WriteAllText(p, "x");
+                File.Delete(p);
+            }
         }
 
         host.Start();

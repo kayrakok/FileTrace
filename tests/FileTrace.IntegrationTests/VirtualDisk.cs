@@ -91,6 +91,15 @@ public sealed class VirtualDisk : IDisposable
         throw new InvalidOperationException("No free drive letter.");
     }
 
+    /// <summary>The oldest USN still in the drive's change journal, as fsutil reports it.</summary>
+    public static long FirstUsn(char letter)
+    {
+        var output = VirtualDisk.Run("fsutil.exe", $"usn queryjournal {letter}:");
+        var m = System.Text.RegularExpressions.Regex.Match(output, @"First Usn\s*:\s*0x([0-9a-fA-F]+)");
+        if (!m.Success) throw new InvalidOperationException("Could not read First Usn from fsutil:\n" + output);
+        return Convert.ToInt64(m.Groups[1].Value, 16);
+    }
+
     public static string Run(string exe, string args, int timeoutMs = 120_000)
     {
         var psi = new ProcessStartInfo(exe, args) { RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false, CreateNoWindow = true };
