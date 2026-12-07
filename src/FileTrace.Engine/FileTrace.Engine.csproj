@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>FileTrace.Engine</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\FileTrace.Core\FileTrace.Core.csproj" />
+    <ProjectReference Include="..\FileTrace.Data\FileTrace.Data.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="FileTrace.Tests" />
+    <InternalsVisibleTo Include="FileTrace.IntegrationTests" />
+  </ItemGroup>
+</Project>
