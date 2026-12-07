@@ -156,7 +156,7 @@ public sealed class FakePlatform : PlatformBase
     public Action? VolumeChanged;
     public override bool IsElevated => Elevated;
 
-    public override IReadOnlyList<VolumeInfo> GetVolumes() => Volumes.Values.Select(v => v.Info).ToList();
+    public override IReadOnlyList<VolumeInfo> GetVolumes() { lock (Volumes) return Volumes.Values.Select(v => v.Info).ToList(); }
 
     public override IDisposable? SubscribeVolumeChanges(Action onChanged)
     {
@@ -167,7 +167,8 @@ public sealed class FakePlatform : PlatformBase
     public override IUsnVolume OpenUsnVolume(VolumeInfo volume)
     {
         if (!Elevated) throw new UnauthorizedAccessException("denied");
-        var v = Volumes.Values.First(x => x.Info.VolumeKey == volume.VolumeKey);
+        (VolumeInfo Info, FakeNtfsVolume? Ntfs) v;
+        lock (Volumes) v = Volumes.Values.First(x => x.Info.VolumeKey == volume.VolumeKey);
         if (v.Ntfs is null) throw new UsnNotSupportedException("no journal");
         return new FakeUsnHandle(v.Ntfs);
     }

@@ -30,10 +30,10 @@ public sealed class EngineFixture : IDisposable
 
     public TraceQueries Q => new(Db);
 
-    public TrackingEngine StartEngine()
+    public TrackingEngine StartEngine(TimeSpan? volumePoll = null)
     {
         Engine = new TrackingEngine(Platform, Paths, Db, FileTrace.Core.Logging.NullLog.Instance,
-            new EngineOptions { EnableMaintenance = false, WatchDataFolder = false, BatchDelay = TimeSpan.FromMilliseconds(5) });
+            new EngineOptions { EnableMaintenance = false, WatchDataFolder = false, BatchDelay = TimeSpan.FromMilliseconds(5), VolumePollInterval = volumePoll ?? TimeSpan.Zero });
         Engine.Start();
         Assert.True(Engine.WaitUntilReady(TimeSpan.FromSeconds(10)));
         return Engine;
@@ -215,6 +215,32 @@ public class EngineTests
         Assert.Equal(volId, after.Id);
         Assert.Equal(@"E:\", after.MountPoint);
         Assert.True(after.IsConnected);
+        Assert.Empty(fx.Q.GetGaps());
+    }
+
+    [Fact]
+    public void LetterChangeWhileConnectedIsNoticedWithoutADeviceNotification()
+    {
+        using var fx = new EngineFixture();
+        fx.StartEngine(volumePoll: TimeSpan.FromMilliseconds(100));
+        var f = fx.Vol.Create(fx.Docs, "harf.txt");
+        EngineFixture.WaitFor(() => fx.FindByName("harf.txt") is not null);
+        var volId = fx.Q.GetVolumes().Single().Id;
+
+        // Same volume, new letter (e.g. changed in Disk Management); no arrival/removal event is raised.
+        lock (fx.Platform.Volumes)
+        {
+            fx.Platform.Volumes.Remove("D");
+            fx.Platform.Volumes["K"] = (FakePlatform.Ntfs(@"K:\", 0xD1), fx.Vol);
+        }
+        EngineFixture.WaitFor(() => fx.Q.GetVolumes().Single().MountPoint == @"K:\");
+        Assert.True(fx.Engine!.WaitUntilReady(TimeSpan.FromSeconds(10)));
+        var v = fx.Q.GetVolumes().Single();
+        Assert.Equal(volId, v.Id);
+        Assert.True(v.IsConnected);
+
+        fx.Vol.Rename(f, fx.Docs, "harf2.txt");
+        EngineFixture.WaitFor(() => fx.FindByName("harf2.txt") is not null);
         Assert.Empty(fx.Q.GetGaps());
     }
 

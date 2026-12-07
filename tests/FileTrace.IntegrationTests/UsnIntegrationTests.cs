@@ -216,7 +216,9 @@ public class UsnIntegrationTests
 
         var newLetter = VirtualDisk.FreeLetter(disk.Letter);
         disk.Attach(newLetter);
-        EngineHost.WaitFor(() => host.Volume(Label) is { IsConnected: true, Status: VolumeStatus.Tracking }, 60_000, "reconnect");
+        // Windows may give the old letter back first; the engine must follow the change to the new letter.
+        EngineHost.WaitFor(() => host.Volume(Label) is { IsConnected: true, Status: VolumeStatus.Tracking } v1
+                                 && v1.MountPoint == $"{newLetter}:\\", 60_000, "reconnect with the new letter");
         var v = host.Volume(Label);
         Assert.Equal(volId, v.Id);
         Assert.Equal($"{newLetter}:\\", v.MountPoint);

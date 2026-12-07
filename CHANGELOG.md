@@ -11,7 +11,8 @@ sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar
 - Yeniden adlandırma / taşıma / ad + klasör değişikliği / kopya / Geri Dönüşüm Kutusu / kalıcı silme / aynı adla
   yeniden oluşturma / sürücüler arası taşıma ayrımı; klasör taşındığında alt öğelerin yollarının güncellenmesi.
 - FAT32 / exFAT sürücüler için canlı izleme ve anlık görüntü karşılaştırması.
-- Birim kimliğiyle sürücü tanıma; sürücü çıkarma / takma ve harf değişikliği.
+- Birim kimliğiyle sürücü tanıma; sürücü çıkarma / takma ve harf değişikliği (sürücü bağlıyken Disk Yönetimi'nden
+  yapılan harf değişikliği de birkaç saniye içinde algılanır).
 - Yedi ekranlı WPF arayüzü (Genel Bakış, Dosyamı Bul, Dosya Zaman Çizelgesi, Klasör Geçmişi, Silinen Dosyalar,
   Sürücüler, Ayarlar), koyu ve açık tema.
 - 8 arayüz dili: Türkçe, İngilizce, Almanca, Fransızca, İspanyolca, Portekizce (Brezilya), Rusça ve Çince

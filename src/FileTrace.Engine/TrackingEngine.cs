@@ -18,6 +18,11 @@ public sealed class EngineOptions
     public TimeSpan BatchDelay { get; init; } = TimeSpan.FromMilliseconds(400);
     public bool EnableMaintenance { get; init; } = true;
     public bool WatchDataFolder { get; init; } = true;
+    /// <summary>
+    /// How often the volume list is compared with the last one. Device notifications cover drives arriving and
+    /// leaving, but not a drive letter changed while the drive stays connected. Zero turns the check off.
+    /// </summary>
+    public TimeSpan VolumePollInterval { get; init; } = TimeSpan.FromSeconds(15);
 }
 
 public sealed record EngineStatus(string Host, string Version, int ProcessId, bool Elevated, DateTime StartedUtc, DateTime HeartbeatUtc);
@@ -36,6 +41,8 @@ public sealed class TrackingEngine : IDisposable
     private readonly Dictionary<long, VolumeTracker> _trackers = new();
     private readonly Dictionary<long, IDisposable> _removalRegistrations = new();
     private readonly HashSet<long> _ejecting = new();
+    private Timer? _volumePoll;
+    private string? _volumeSignature;
     private TraceDatabase _db;
     private TraceStore _store;
     private TraceMaintenance _maintenance;
@@ -89,6 +96,8 @@ public sealed class TrackingEngine : IDisposable
         WriteStatus();
         Reconcile();
         _volumeSubscription = _platform.SubscribeVolumeChanges(RequestReconcile);
+        if (_options.VolumePollInterval > TimeSpan.Zero)
+            _volumePoll = new Timer(_ => PollVolumes(), null, _options.VolumePollInterval, _options.VolumePollInterval);
         if (_options.WatchDataFolder) WatchDataFolder();
         if (_options.EnableMaintenance)
             _maintenanceTimer = new Timer(_ => MaintenanceTick(), null, TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(30));
@@ -104,6 +113,7 @@ public sealed class TrackingEngine : IDisposable
         }
         _log.Info("FileTrace motoru durduruluyor.");
         _volumeSubscription?.Dispose();
+        _volumePoll?.Dispose();
         _dataWatcher?.Dispose();
         _maintenanceTimer?.Dispose();
         _reconcileDebounce?.Dispose();
@@ -135,10 +145,8 @@ public sealed class TrackingEngine : IDisposable
             if (!_started) return;
             var now = DateTime.UtcNow;
             var settings = _settings;
-            var present = _platform.GetVolumes()
-                .Where(v => v.DriveKind is DriveKind.Fixed or DriveKind.Removable && !string.IsNullOrEmpty(v.MountPoint))
-                .Where(v => _options.VolumeFilter?.Invoke(v) ?? true)
-                .ToList();
+            var present = PresentVolumes();
+            _volumeSignature = Signature(present);
             var known = new TraceQueries(_db).GetVolumes().ToDictionary(v => v.VolumeKey);
             var presentIds = new HashSet<long>();
 
@@ -185,6 +193,28 @@ public sealed class TrackingEngine : IDisposable
             foreach (var v in known.Values.Where(v => v.IsConnected && !presentIds.Contains(v.Id)))
                 MarkDisconnected(v.Id, now);
         }
+    }
+
+    private List<VolumeInfo> PresentVolumes() => _platform.GetVolumes()
+        .Where(v => v.DriveKind is DriveKind.Fixed or DriveKind.Removable && !string.IsNullOrEmpty(v.MountPoint))
+        .Where(v => _options.VolumeFilter?.Invoke(v) ?? true)
+        .ToList();
+
+    private static string Signature(IEnumerable<VolumeInfo> volumes) =>
+        string.Join("|", volumes.Select(v => v.VolumeKey + "=" + v.MountPoint?.ToUpperInvariant()).Order(StringComparer.Ordinal));
+
+    /// <summary>Reconciles when a drive appeared, disappeared or got another letter since the last reconcile.</summary>
+    private void PollVolumes()
+    {
+        try
+        {
+            if (!_started) return;
+            var sig = Signature(PresentVolumes());
+            if (sig == _volumeSignature) return;
+            _log.Debug("Sürücü listesi değişti; yeniden eşitleniyor.");
+            Reconcile();
+        }
+        catch (Exception ex) { _log.Warn("Sürücü listesi kontrol edilemedi.", ex); }
     }
 
     private void MarkDisconnected(long id, DateTime now)
