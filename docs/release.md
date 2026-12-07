@@ -3,7 +3,8 @@
 1. `Directory.Build.props` içindeki `<Version>` değerini güncelleyin.
 2. `CHANGELOG.md` dosyasına yeni sürüm bölümünü ekleyin.
 3. Değişiklikleri gönderin ve CI'ın yeşil olduğunu doğrulayın.
-4. Etiket oluşturun ve gönderin:
+4. Etiket oluşturun ve gönderin **ya da** GitHub'da **Actions → Release → Run workflow** ile sürüm adını
+   (ör. `v1.0.1`) girin; bu durumda etiketi iş akışı kendisi oluşturur:
 
    ```bash
    git tag v1.0.1
@@ -15,6 +16,8 @@
    - `FileTrace-1.0.1-win-x64-setup.exe`
    - `FileTrace-1.0.1-win-x64-portable.zip`
    - `SHA256SUMS.txt`
+
+   Sürüm notları `CHANGELOG.md` içindeki ilgili bölümden alınır.
 
 ## Yerel yayınlama
 
