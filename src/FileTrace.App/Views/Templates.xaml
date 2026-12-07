@@ -56,7 +56,7 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <ContentControl Style="{StaticResource ToneIcon}" Content="{Binding Glyph}" Tag="{Binding Tone}" VerticalAlignment="Top" Margin="0,2,12,0"/>
-            <StackPanel Grid.Column="1">
+            <StackPanel Grid.Column="1" Grid.IsSharedSizeScope="True">
                 <TextBlock Style="{StaticResource Text.Caption}" TextTrimming="CharacterEllipsis">
                     <Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource Brush.Text}"/>
                     <Run Text="  "/><Run Text="{Binding VolumeName, Mode=OneWay}"/>
@@ -65,18 +65,18 @@
                            ToolTip="{Binding Description}" Visibility="{Binding Description, Converter={StaticResource Vis}}"/>
                 <Grid Margin="0,4,0,0" Visibility="{Binding HasOldPath, Converter={StaticResource BoolToVis}}">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="PathLabel"/>
                         <ColumnDefinition/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{l:T Common.From}" Style="{StaticResource Text.Caption}" Width="46"/>
+                    <TextBlock Text="{l:T Common.From}" Style="{StaticResource Text.Caption}" MinWidth="40" Margin="0,0,8,0"/>
                     <TextBlock Grid.Column="1" Text="{Binding OldPath}" Style="{StaticResource Text.Path}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding OldPath}"/>
                 </Grid>
                 <Grid Margin="0,2,0,0" Visibility="{Binding HasNewPath, Converter={StaticResource BoolToVis}}">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto" SharedSizeGroup="PathLabel"/>
                         <ColumnDefinition/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{l:T Common.To}" Style="{StaticResource Text.Caption}" Width="46"/>
+                    <TextBlock Text="{l:T Common.To}" Style="{StaticResource Text.Caption}" MinWidth="40" Margin="0,0,8,0"/>
                     <TextBlock Grid.Column="1" Text="{Binding NewPath}" Style="{StaticResource Text.Path}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding NewPath}"/>
                 </Grid>
                 <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
