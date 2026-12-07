@@ -3,6 +3,9 @@
 1. `Directory.Build.props` içindeki `<Version>` değerini güncelleyin.
 2. `CHANGELOG.md` dosyasına yeni sürüm bölümünü ekleyin.
 3. Değişiklikleri gönderin ve CI'ın yeşil olduğunu doğrulayın.
+   Varsayılan dala gönderilen ve henüz yayınlanmamış bir `<Version>` için CI, tüm testler geçtikten sonra sürümü
+   **kendiliğinden yayınlar** (etiketi de oluşturur); aşağıdaki 4. adım bu durumda gerekmez. Yayınlanmış bir sürüm
+   tekrar yayınlanmaz.
 4. Etiket oluşturun ve gönderin **ya da** GitHub'da **Actions → CI → Run workflow** ile "release" alanına
    sürüm adını (ör. `v1.0.1`) girin; bu durumda etiketi iş akışı kendisi oluşturur:
 
