@@ -59,23 +59,27 @@ Ekran görüntüleri CI'da, gerçek FileTrace motorunun sanal bir NTFS diskte ka
 
 [Releases](../../releases) sayfasından indirin:
 
-- **`FileTrace-x.y.z-win-x64-setup.exe`** — önerilen. Arka planda çalışan bir Windows hizmeti kurar; tam geçmiş
-  için yönetici izni yalnızca kurulumda istenir. Uygulamanın kendisi yönetici izni istemez.
+- **`FileTrace-x.y.z-win-x64.exe`** — önerilen. Tek dosya: çalıştırıp **Kur**'a basın, FileTrace kendini kurar ve
+  tam geçmiş için arka planda çalışan Windows hizmetini başlatır. Yönetici izni yalnızca kurulumda istenir; uygulamanın
+  kendisi yönetici izni istemez. Kaldırma: Ayarlar → Uygulamalar → FileTrace.
 - **`FileTrace-x.y.z-win-x64-portable.zip`** — kurulumsuz. Klasörü açıp `FileTrace.exe`'yi çalıştırın.
   Veriler aynı klasördeki `Data` altında tutulur. Yönetici olarak çalıştırmazsanız sınırlı mod (canlı izleme) kullanılır.
 
 .NET kurmanız gerekmez; uygulama kendi çalışma zamanıyla gelir.
 
+Dosyalar henüz kod imzalı değildir. Windows 11'de **Akıllı Uygulama Denetimi** açıksa Windows, henüz tanımadığı imzasız
+programları engelleyebilir ("Akıllı Uygulama Denetimi bu uygulamayı engelledi"). Ayrıntılar: [docs/kurulum.md](docs/kurulum.md).
+
 Ayrıntılar: [docs/kurulum.md](docs/kurulum.md) · Kullanım: [docs/kullanim.md](docs/kullanim.md)
 
 ## Kaynaktan derleme
 
-Gereksinimler: Windows 10/11 x64, [.NET 10 SDK](https://dotnet.microsoft.com/), kurulum dosyası için [Inno Setup 6](https://jrsoftware.org/isinfo.php).
+Gereksinimler: Windows 10/11 x64, [.NET 10 SDK](https://dotnet.microsoft.com/).
 
 ```powershell
 ./build/build.ps1                 # derle + birim testleri
 ./build/build.ps1 -Integration    # + gerçek sanal disk testleri (yönetici PowerShell)
-./build/publish.ps1               # dist/ altına uygulama klasörü, ZIP ve kurulum EXE
+./build/publish.ps1               # dist/ altına tek dosyalık FileTrace EXE, taşınabilir ZIP ve SHA256SUMS
 ```
 
 ## Belgeler

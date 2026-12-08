@@ -5,7 +5,6 @@
     <Project Path="src/FileTrace.Data/FileTrace.Data.csproj" />
     <Project Path="src/FileTrace.Engine/FileTrace.Engine.csproj" />
     <Project Path="src/FileTrace.Platform.Windows/FileTrace.Platform.Windows.csproj" />
-    <Project Path="src/FileTrace.Service/FileTrace.Service.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/FileTrace.IntegrationTests/FileTrace.IntegrationTests.csproj" />

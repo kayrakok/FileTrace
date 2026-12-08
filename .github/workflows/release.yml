@@ -1,6 +1,6 @@
 name: Release
 
-# Publishes a GitHub release with the installer, the portable ZIP and checksums.
+# Publishes a GitHub release with the single-file app (which installs itself), the portable ZIP and checksums.
 # Start it by pushing a tag (v1.2.3) or from the Actions tab ("Run workflow"), which creates the tag itself.
 on:
   push:
@@ -18,6 +18,7 @@ permissions:
 jobs:
   build:
     uses: ./.github/workflows/ci.yml
+    secrets: inherit
     with:
       version: ${{ inputs.version || github.ref_name }}
 
@@ -40,12 +41,14 @@ jobs:
             echo
             echo "| Dosya | Ne için |"
             echo "|---|---|"
-            echo "| \`FileTrace-${version}-win-x64-setup.exe\` | **Önerilen.** Kurulum; tam geçmiş için arka planda çalışan Windows hizmetini kurar. |"
+            echo "| \`FileTrace-${version}-win-x64.exe\` | **Önerilen.** İndirip çalıştırın ve **Kur**'a basın: FileTrace kendini kurar, tam geçmiş için arka plan hizmetini başlatır. / Run it and press **Install**. |"
             echo "| \`FileTrace-${version}-win-x64-portable.zip\` | Kurulum gerektirmez; ZIP'i bir klasöre açıp \`FileTrace.exe\`'yi çalıştırın. |"
             echo "| \`SHA256SUMS.txt\` | Dosyaların bozulmadan indiğini doğrulamak için. |"
             echo
-            echo "Windows 10 (1809+) veya Windows 11, x64. Dosyalar kod imzalı değildir; ilk açılışta Windows SmartScreen"
-            echo "uyarı verebilir: **Ek bilgi → Yine de çalıştır**."
+            echo "Windows 10 (1809+) veya Windows 11, x64. Dosyalar henüz kod imzalı değildir; ilk açılışta Windows SmartScreen"
+            echo "uyarı verebilir: **Ek bilgi → Yine de çalıştır**. Akıllı Uygulama Denetimi açıksa Windows, henüz tanımadığı"
+            echo "imzasız programları engelleyebilir. / The files are not code-signed yet; with Smart App Control on, Windows may"
+            echo "block unsigned programs it does not know yet."
             echo
             echo "Diller / Languages: Türkçe, English, Deutsch, Français, Español, Português (Brasil), Русский, 中文（简体）"
             echo

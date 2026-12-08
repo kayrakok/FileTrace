@@ -1,7 +1,7 @@
 # Mimari
 
 ```
-FileTrace.App (WPF, asInvoker)          FileTrace.Service (Windows hizmeti, LocalSystem)
+FileTrace.exe (WPF, asInvoker)          FileTrace.exe --service (Windows hizmeti, LocalSystem)
       │  MVVM, 7 ekran, tepsi                 │
       │  (taşınabilir / kullanıcı modunda      │
       │   motoru kendi içinde çalıştırır)      │
@@ -17,9 +17,14 @@ FileTrace.Platform.Windows   FileTrace.Data (SQLite)          FileTrace.Core
 
 ## Çalışma biçimleri
 
+FileTrace tek bir dosya olarak yayımlanır (`PublishSingleFile`, sıkıştırmasız): arayüz, kurulum/kaldırma
+(`Services/Installer.cs`) ve hizmet (`Hosting/FileTraceService.cs`) aynı `FileTrace.exe` içindedir; giriş noktası
+`Program.Main` komut satırına göre seçer. Akıllı Uygulama Denetimi her dosyayı ayrı değerlendirdiği için ayrı DLL'ler
+ve yardımcı programlar kullanılmaz.
+
 | Biçim | Motor | Veri klasörü |
 |---|---|---|
-| Kurulum (hizmet) | `FileTrace.Service.exe` | `%ProgramData%\FileTrace` |
+| Kurulum (hizmet) | `FileTrace.exe --service` | `%ProgramData%\FileTrace` |
 | Taşınabilir (`portable.txt`) | Uygulama içinde | `<uygulama>\Data` |
 | Kullanıcı (hizmet yok) | Uygulama içinde | `%LOCALAPPDATA%\FileTrace` |
 

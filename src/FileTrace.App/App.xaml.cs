@@ -44,6 +44,15 @@ public partial class App : Application
             Shutdown();
             return;
         }
+        // FileTrace.exe is also its own setup and uninstaller (see Installer).
+        if (Installer.IsSetupCommand(args) || Installer.ShouldOfferSetup(args, AppContext.BaseDirectory, Installer.IsRunningInstalled))
+        {
+            var setupUi = UiSettings.Load();
+            Loc.Instance.SetLanguage(setupUi.Language);
+            ApplyTheme(setupUi.Theme);
+            Shutdown(Installer.Run(args));
+            return;
+        }
         var screenshots = Arg("--screenshots");
         var background = args.Contains("--background");
 

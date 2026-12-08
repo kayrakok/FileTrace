@@ -3,6 +3,24 @@
 Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/),
 sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
 
+## [1.1.0] - 2026-12-09
+
+### Değişti
+- FileTrace artık tek bir dosya: `FileTrace-1.1.0-win-x64.exe`. Çalıştırıp **Kur**'a basınca kendini
+  `C:\Program Files\FileTrace` klasörüne kurar ve arka plan hizmetini başlatır; yeni sürümü çalıştırmak günceller.
+  Ayarlar → Uygulamalar'dan kaldırma da FileTrace'in kendisiyle yapılır. Ayrı kurulum programı (Inno Setup), kaldırıcı
+  ve `FileTrace.Service.exe` yoktur; hizmet `FileTrace.exe --service` olarak çalışır.
+- Sessiz kurulum ve kaldırma: `--install --silent`, `--uninstall --silent [--remove-data]`.
+
+### Düzeltildi
+- Akıllı Uygulama Denetimi açık bilgisayarlarda Windows, FileTrace'in imzasız DLL'lerini ve yardımcı programlarını tek
+  tek engelleyebiliyordu; program kurulsa bile açılmayabiliyordu. Artık ayrı DLL yok: FileTrace ya tamamen çalışır ya da
+  Windows'un açık bir uyarısıyla engellenir.
+
+### Bilinen sınırlama
+- Dosyalar henüz kod imzalı değildir. Akıllı Uygulama Denetimi açıksa Windows tanımadığı imzasız programları itibarına
+  göre engelleyebilir. Derleme, bir kod imzalama sertifikası eklendiğinde dosyayı otomatik imzalar.
+
 ## [1.0.1] - 2026-12-08
 
 ### Değişti

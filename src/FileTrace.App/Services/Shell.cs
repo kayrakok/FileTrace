@@ -92,10 +92,12 @@ public static class Autostart
     /// <summary>The Run entry: this exe with --background, so signing in starts FileTrace in the tray without a window.</summary>
     public static string Command(string exePath) => $"\"{exePath}\" --background";
 
-    public static void Set(bool enabled)
+    public static void Set(bool enabled) => Set(enabled, Environment.ProcessPath!);
+
+    public static void Set(bool enabled, string exePath)
     {
         using var k = Registry.CurrentUser.CreateSubKey(RunKey);
-        if (enabled) k.SetValue(ValueName, Command(Environment.ProcessPath!));
+        if (enabled) k.SetValue(ValueName, Command(exePath));
         else k.DeleteValue(ValueName, false);
     }
 

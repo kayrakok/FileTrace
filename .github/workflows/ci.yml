@@ -58,10 +58,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "demo scenario failed" }
           Get-Content "$env:FILETRACE_DEMO_DATA\demo-root.txt"
 
-      - name: Publish (app folder, portable ZIP, installer)
+      - name: Publish (single-file app, portable ZIP)
         shell: pwsh
+        env:
+          CODE_SIGN_PFX_BASE64: ${{ secrets.CODE_SIGN_PFX_BASE64 }}
+          CODE_SIGN_PASSWORD: ${{ secrets.CODE_SIGN_PASSWORD }}
         run: |
-          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup -y --no-progress }
           $v = "${{ inputs.version }}"
           if ($v) { ./build/publish.ps1 -Version $v } else { ./build/publish.ps1 }
 
@@ -72,11 +74,11 @@ jobs:
           $root = (Get-Content "$demo\demo-root.txt").Trim()
           $env:FILETRACE_SCREENSHOT_QUERY = "teklif"
           $env:FILETRACE_SCREENSHOT_FOLDER = "${root}Belgeler"
-          $app = Get-ChildItem dist -Directory -Filter "FileTrace-*-win-x64" | Select-Object -First 1
+          $app = Get-ChildItem dist -Filter "FileTrace-*-win-x64.exe" | Select-Object -First 1
           $out = "$PWD\screenshots"
           $combos = @(@("tr","Dark"), @("en","Dark"), @("tr","Light")) + (@("de","fr","es","pt","ru","zh") | ForEach-Object { ,@($_, "Dark") })
           foreach ($combo in $combos) {
-            $p = Start-Process -FilePath "$($app.FullName)\FileTrace.exe" -PassThru -ArgumentList @("--data-dir", "`"$demo`"", "--no-engine", "--screenshots", "`"$out`"", "--lang", $combo[0], "--theme", $combo[1])
+            $p = Start-Process -FilePath $app.FullName -PassThru -ArgumentList @("--data-dir", "`"$demo`"", "--no-engine", "--screenshots", "`"$out`"", "--lang", $combo[0], "--theme", $combo[1])
             if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "screenshot run timed out" }
             if ($p.ExitCode -ne 0) { if (Test-Path "$out\error.txt") { Get-Content "$out\error.txt" }; throw "screenshot run failed: $($p.ExitCode)" }
           }
@@ -90,30 +92,65 @@ jobs:
           foreach ($f in (Get-ChildItem $out -Filter "dark-tr-*.png") + ($inline | Select-Object -Unique | ForEach-Object { Get-Item "$out\$_" })) { Write-Host "PNG-BEGIN $($f.Name)"; Write-Host ([Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName))); Write-Host "PNG-END" }
           if ((Get-Item "$out\binding-errors.txt").Length -gt 0) { Write-Host "::warning::WPF binding errors were reported"; Get-Content "$out\binding-errors.txt" | Select-Object -First 40 }
 
-      - name: Installer smoke test (silent install, service, uninstall)
+      - name: Self-install, service and uninstall (as a user and Settings → Apps run them)
         shell: pwsh
         run: |
-          $setup = Get-ChildItem dist -Filter "*-setup.exe" | Select-Object -First 1
-          $p = Start-Process $setup.FullName -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/TASKS=", "/LOG=$env:RUNNER_TEMP\install.log" -Wait -PassThru
-          Get-Content "$env:RUNNER_TEMP\install.log" | Select-String -Pattern "Run|sc.exe|Exit|rror|Filename" | Select-Object -Last 40
-          sc.exe query FileTraceService
-          if ($p.ExitCode -ne 0) { throw "install failed" }
-          $exe = "$env:ProgramFiles\FileTrace\FileTrace.exe"
-          if (-not (Test-Path $exe)) { throw "FileTrace.exe not installed" }
-          $svc = Get-Service FileTraceService
-          $svc.WaitForStatus("Running", [TimeSpan]::FromSeconds(60))
-          Write-Host "Service: $($svc.Status)"
+          $setup = (Get-ChildItem dist -Filter "FileTrace-*-win-x64.exe" | Select-Object -First 1).FullName
+          $dir = "$env:ProgramFiles\FileTrace"
+          $exe = "$dir\FileTrace.exe"
+          $key = "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\FileTrace"
+          $legacyKey = "HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{6F1E3C2A-8B4D-4E7A-9C15-3D2F7A9B0E41}_is1"
+          $log = "$env:TEMP\filetrace-setup.log"
+          function Show-Log { if (Test-Path $log) { Get-Content $log } }
+          # Leftovers of the 1.0.x Inno Setup install must be replaced.
+          New-Item -ItemType Directory -Force "$dir\runtimes" | Out-Null
+          Set-Content "$dir\FileTrace.Service.exe" "old"; Set-Content "$dir\unins000.exe" "old"; Set-Content "$dir\FileTrace.dll" "old"
+          New-Item -Force $legacyKey | Out-Null
+          Set-ItemProperty $legacyKey DisplayVersion "1.0.1"
+
+          $p = Start-Process $setup -ArgumentList "--install", "--silent" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Show-Log; throw "install failed: $($p.ExitCode)" }
+          Show-Log
+          $files = Get-ChildItem $dir -Recurse | ForEach-Object Name
+          if (($files -join ",") -ne "FileTrace.exe") { throw "unexpected files in the program folder: $($files -join ', ')" }
+          if ((Get-FileHash $exe).Hash -ne (Get-FileHash $setup).Hash) { throw "installed exe differs from the download" }
+          if (Test-Path $legacyKey) { throw "old Inno Setup entry still present" }
+          $entry = Get-ItemProperty $key
+          Write-Host "Apps entry: $($entry.DisplayName) $($entry.DisplayVersion) | $($entry.UninstallString)"
+          if ($entry.UninstallString -ne "`"$exe`" --uninstall") { throw "unexpected UninstallString" }
+          $run = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run").FileTrace
+          if ($run -ne "`"$exe`" --background") { throw "unexpected Run entry: $run" }
+          if (-not (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\FileTrace.lnk")) { throw "Start menu shortcut missing" }
+
+          $svc = Get-CimInstance Win32_Service -Filter "Name='FileTraceService'"
+          Write-Host "Service: $($svc.State) | $($svc.PathName) | $($svc.StartName)"
+          if ($svc.PathName -ne "`"$exe`" --service") { throw "unexpected service command line" }
+          (Get-Service FileTraceService).WaitForStatus("Running", [TimeSpan]::FromSeconds(60))
           $db = "$env:ProgramData\FileTrace\filetrace.db"
           for ($i = 0; $i -lt 60 -and -not (Test-Path $db); $i++) { Start-Sleep 1 }
           if (-not (Test-Path $db)) { throw "service did not create its database" }
-          Write-Host "Version: $((Get-Item $exe).VersionInfo.ProductVersion)"
-          $un = "$env:ProgramFiles\FileTrace\unins000.exe"
-          $p = Start-Process $un -ArgumentList "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART" -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw "uninstall failed" }
-          for ($i = 0; $i -lt 30 -and (Test-Path "$env:ProgramFiles\FileTrace"); $i++) { Start-Sleep 1 }
+          $acl = (Get-Acl "$env:ProgramData\FileTrace").Access | Where-Object { $_.IdentityReference -match "Users" -and $_.FileSystemRights -match "Modify" }
+          if (-not $acl) { throw "users cannot write to the data folder" }
+
+          # The installed app in the tray, reading the service's data.
+          $app = Start-Process $exe -ArgumentList "--background" -PassThru
+          Start-Sleep 10
+          if ($app.HasExited) { throw "installed app exited: $($app.ExitCode)" }
+          Write-Host "App running (pid $($app.Id))"
+
+          # What Settings → Apps runs (quiet variant), from the user's shell.
+          $p = Start-Process cmd.exe -ArgumentList "/c", $entry.QuietUninstallString -Wait -PassThru
+          Show-Log
+          if ($p.ExitCode -ne 0) { throw "uninstall failed: $($p.ExitCode)" }
+          if (-not $app.WaitForExit(15000)) { throw "app still running after uninstall" }
           if (Get-Service FileTraceService -ErrorAction SilentlyContinue) { throw "service still registered after uninstall" }
-          if (Test-Path "$env:ProgramFiles\FileTrace") { throw "program folder still present after uninstall" }
-          Write-Host "Clean uninstall verified"
+          if (Test-Path $key) { throw "Apps entry still present" }
+          if ((Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run").FileTrace) { throw "Run entry still present" }
+          if (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\FileTrace.lnk") { throw "Start menu shortcut still present" }
+          for ($i = 0; $i -lt 60 -and (Test-Path $dir); $i++) { Start-Sleep 1 }
+          if (Test-Path $dir) { Get-ChildItem $dir; throw "program folder still present after uninstall" }
+          if (-not (Test-Path $db)) { throw "data was deleted without --remove-data" }
+          Write-Host "Clean uninstall verified (data kept)"
 
       - name: Upload test results
         if: always()
@@ -135,5 +172,5 @@ jobs:
           name: filetrace-release
           path: |
             dist/*.zip
-            dist/*-setup.exe
+            dist/*.exe
             dist/SHA256SUMS.txt

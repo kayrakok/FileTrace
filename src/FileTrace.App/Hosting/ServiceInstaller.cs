@@ -3,9 +3,9 @@ using System.Runtime.InteropServices;
 using System.ServiceProcess;
 using FileTrace.Core;
 
-namespace FileTrace.Service;
+namespace FileTrace.App.Hosting;
 
-/// <summary>Registers / removes the Windows service through the Service Control Manager API (used by the installer).</summary>
+/// <summary>Registers / removes the Windows service through the Service Control Manager API (used by <see cref="Services.Installer"/>).</summary>
 internal static class ServiceInstaller
 {
     private const uint SC_MANAGER_ALL_ACCESS = 0xF003F;
@@ -52,10 +52,12 @@ internal static class ServiceInstaller
         public IntPtr Actions;
     }
 
-    public static int Install(string description)
+    /// <summary>The service command line: the installed FileTrace.exe in service mode.</summary>
+    public static string BinaryPath(string exe) => $"\"{exe}\" --service";
+
+    public static void Install(string exe, string description)
     {
-        var exe = Environment.ProcessPath ?? throw new InvalidOperationException("process path unknown");
-        var bin = $"\"{exe}\"";
+        var bin = BinaryPath(exe);
         var scm = OpenSCManagerW(null, null, SC_MANAGER_ALL_ACCESS);
         if (scm == IntPtr.Zero) throw new Win32Exception();
         try
@@ -108,11 +110,9 @@ internal static class ServiceInstaller
             sc.Start();
             sc.WaitForStatus(ServiceControllerStatus.Running, TimeSpan.FromSeconds(60));
         }
-        Console.WriteLine($"{AppPaths.ServiceName} kuruldu ve çalışıyor.");
-        return 0;
     }
 
-    public static int Uninstall()
+    public static void Uninstall()
     {
         try
         {
@@ -133,7 +133,7 @@ internal static class ServiceInstaller
             if (svc == IntPtr.Zero)
             {
                 var err = Marshal.GetLastWin32Error();
-                if (err == ERROR_SERVICE_DOES_NOT_EXIST) return 0;
+                if (err == ERROR_SERVICE_DOES_NOT_EXIST) return;
                 throw new Win32Exception(err);
             }
             try
@@ -143,7 +143,5 @@ internal static class ServiceInstaller
             finally { CloseServiceHandle(svc); }
         }
         finally { CloseServiceHandle(scm); }
-        Console.WriteLine($"{AppPaths.ServiceName} kaldırıldı.");
-        return 0;
     }
 }

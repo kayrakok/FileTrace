@@ -5,8 +5,11 @@ FileTrace, dosyalarınızın nereye taşındığını, adının ne olduğunu ve 
 silindiğini kaydeder; kaybettiğiniz bir dosyayı eski adıyla bulmanıza yardım eder.
 
 Kurulumlu sürüm
-  - Bir Windows hizmeti (FileTraceService) NTFS değişiklik günlüğünü okur.
+  - FileTrace-x.y.z-win-x64.exe dosyasını çalıştırıp "Kur"a basın. FileTrace
+    kendini C:\Program Files\FileTrace klasörüne kurar; aynı dosya, NTFS değişiklik
+    günlüğünü okuyan Windows hizmeti (FileTraceService) olarak da çalışır.
   - Veriler: C:\ProgramData\FileTrace
+  - Kaldırma: Ayarlar > Uygulamalar > FileTrace > Kaldır.
 
 Taşınabilir sürüm (portable.txt dosyası varsa)
   - Kurulum gerekmez. FileTrace.exe'yi çalıştırın.

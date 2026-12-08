@@ -13,8 +13,8 @@
 
 5. `.github/workflows/release.yml` tam CI hattını (testler dahil) etiket sürümüyle çalıştırır ve şu dosyalarla bir
    GitHub Release oluşturur:
-   - `FileTrace-1.0.1-win-x64-setup.exe`
-   - `FileTrace-1.0.1-win-x64-portable.zip`
+   - `FileTrace-1.1.0-win-x64.exe` (tek dosya; kendini kurar)
+   - `FileTrace-1.1.0-win-x64-portable.zip`
    - `SHA256SUMS.txt`
 
    Sürüm notları `CHANGELOG.md` içindeki ilgili bölümden alınır.
@@ -26,15 +26,14 @@
 ## Yerel yayınlama
 
 ```powershell
-./build/publish.ps1 -Version 1.0.1
-# Inno Setup yoksa:
-./build/publish.ps1 -SkipInstaller
+./build/publish.ps1 -Version 1.1.0
 ```
 
 Çıktılar `dist/` klasörüne yazılır.
 
 ## Kod imzalama
 
-Uygulama şu anda imzasızdır; Windows SmartScreen ilk indirmelerde uyarı gösterebilir. Bir kod imzalama sertifikası
-edinildiğinde `signtool` adımı `publish.ps1` içinde ISCC'den önce (EXE'ler) ve sonra (kurulum dosyası) eklenmelidir.
-Sertifika ve parolası depoya **konulmamalı**, GitHub Actions gizli değişkenlerinde tutulmalıdır.
+Uygulama şu anda imzasızdır; Windows SmartScreen ilk indirmelerde uyarı gösterebilir, Akıllı Uygulama Denetimi açık
+bilgisayarlarda Windows tanımadığı imzasız dosyayı engelleyebilir. `publish.ps1`, `CODE_SIGN_PFX_BASE64` (PFX dosyasının
+Base64 hali) ve `CODE_SIGN_PASSWORD` ortam değişkenleri varsa `FileTrace.exe`'yi `signtool` ile imzalar. CI bu
+değerleri aynı adlı GitHub Actions gizli değişkenlerinden alır. Sertifika ve parolası depoya **konulmamalıdır**.

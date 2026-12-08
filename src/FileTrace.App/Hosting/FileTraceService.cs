@@ -1,3 +1,4 @@
+using System.IO;
 using System.ServiceProcess;
 using FileTrace.Core;
 using FileTrace.Core.Logging;
@@ -6,11 +7,12 @@ using FileTrace.Data;
 using FileTrace.Engine;
 using FileTrace.Platform.Windows;
 
-namespace FileTrace.Service;
+namespace FileTrace.App.Hosting;
 
 /// <summary>
-/// FileTrace background service. Runs as LocalSystem so that the NTFS change journal can be read without
-/// elevating the user interface. Data is stored in %ProgramData%\FileTrace.
+/// FileTrace background service, hosted by FileTrace.exe when it is started with <c>--service</c>. Runs as LocalSystem
+/// so that the NTFS change journal can be read without elevating the user interface. Data is stored in
+/// %ProgramData%\FileTrace.
 /// </summary>
 public sealed class FileTraceService : ServiceBase
 {
@@ -58,37 +60,5 @@ public sealed class FileTraceService : ServiceBase
         _engine = null;
         _log?.Dispose();
         _log = null;
-    }
-
-    public static int Main(string[] args)
-    {
-        try
-        {
-            if (args.Contains("--install"))
-            {
-                var i = Array.IndexOf(args, "--description");
-                return ServiceInstaller.Install(i >= 0 && i + 1 < args.Length ? args[i + 1] : "FileTrace");
-            }
-            if (args.Contains("--uninstall")) return ServiceInstaller.Uninstall();
-        }
-        catch (Exception ex)
-        {
-            Console.Error.WriteLine(ex.Message);
-            return 1;
-        }
-        if (args.Contains("--console"))
-        {
-            // Diagnostic mode: run the engine in the foreground (requires administrator rights for USN access).
-            var folderArg = Array.IndexOf(args, "--data");
-            var folder = folderArg >= 0 && folderArg + 1 < args.Length ? args[folderArg + 1] : AppPaths.MachineDataFolder;
-            var svc = new FileTraceService();
-            svc.StartEngine(folder);
-            Console.WriteLine($"FileTrace motoru çalışıyor (veri: {folder}). Durdurmak için Enter'a basın.");
-            Console.ReadLine();
-            svc.StopEngine();
-            return 0;
-        }
-        Run(new FileTraceService());
-        return 0;
     }
 }

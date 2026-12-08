@@ -432,6 +432,19 @@ public static class Strings
         ["VolumeStatus.NotSupported"] = "Desteklenmiyor",
         ["VolumeStatus.Starting"] = "Başlatılıyor",
         ["Detail.engine_offline"] = "Sürücü takılı, ancak izleme motoru çalışmadığı için şu anda değişiklikler kaydedilmiyor.",
+        ["Setup.Title"] = "FileTrace {0} kurulumu",
+        ["Setup.Body"] = "FileTrace bu bilgisayara kurulacak. Dosya ve klasör hareketlerini kaydeden arka plan hizmeti de başlatılacak. Windows yönetici izni isteyecek.",
+        ["Setup.BodyUpdate"] = "Bu bilgisayarda FileTrace {0} kurulu. {1} sürümüne güncellensin mi? Kaydedilen geçmiş ve ayarlar korunur. Windows yönetici izni isteyecek.",
+        ["Setup.Install"] = "Kur",
+        ["Setup.Update"] = "Güncelle",
+        ["Setup.Failed"] = "Kurulum tamamlanamadı. Ayrıntılar: {0}",
+        ["Setup.ServiceDescription"] = "Dosya ve klasör hareketlerini NTFS değişiklik günlüğünden kaydeder. Veriler yalnızca bu bilgisayarda kalır.",
+        ["Uninstall.Title"] = "FileTrace'i kaldır",
+        ["Uninstall.Body"] = "FileTrace ve arka plan hizmeti bu bilgisayardan kaldırılacak. Windows yönetici izni isteyecek.",
+        ["Uninstall.Ok"] = "Kaldır",
+        ["Uninstall.RemoveData"] = "Kaydedilen dosya geçmişini ve ayarları da sil",
+        ["Uninstall.Failed"] = "Kaldırma tamamlanamadı. Ayrıntılar: {0}",
+        ["Uninstall.Done"] = "FileTrace kaldırıldı.",
     };
 
     private static readonly Dictionary<string, string> En = new(StringComparer.Ordinal)
@@ -841,6 +854,19 @@ public static class Strings
         ["VolumeStatus.NotSupported"] = "Not supported",
         ["VolumeStatus.Starting"] = "Starting",
         ["Detail.engine_offline"] = "The drive is attached, but changes are not being recorded because the tracking engine is not running.",
+        ["Setup.Title"] = "FileTrace {0} setup",
+        ["Setup.Body"] = "FileTrace will be installed on this computer, together with the background service that records file and folder movements. Windows will ask for administrator permission.",
+        ["Setup.BodyUpdate"] = "FileTrace {0} is installed on this computer. Update it to {1}? The recorded history and settings are kept. Windows will ask for administrator permission.",
+        ["Setup.Install"] = "Install",
+        ["Setup.Update"] = "Update",
+        ["Setup.Failed"] = "Setup could not be completed. Details: {0}",
+        ["Setup.ServiceDescription"] = "Records file and folder movements from the NTFS change journal. Data stays on this computer.",
+        ["Uninstall.Title"] = "Uninstall FileTrace",
+        ["Uninstall.Body"] = "FileTrace and its background service will be removed from this computer. Windows will ask for administrator permission.",
+        ["Uninstall.Ok"] = "Uninstall",
+        ["Uninstall.RemoveData"] = "Also delete the recorded file history and settings",
+        ["Uninstall.Failed"] = "Uninstall could not be completed. Details: {0}",
+        ["Uninstall.Done"] = "FileTrace has been uninstalled.",
     };
 
     private static readonly Dictionary<string, string> De = new(StringComparer.Ordinal)
@@ -1250,6 +1276,19 @@ public static class Strings
         ["VolumeStatus.NotSupported"] = "Nicht unterstützt",
         ["VolumeStatus.Starting"] = "Wird gestartet",
         ["Detail.engine_offline"] = "Das Laufwerk ist angeschlossen, aber Änderungen werden nicht aufgezeichnet, weil die Verfolgungskomponente nicht läuft.",
+        ["Setup.Title"] = "Installation von FileTrace {0}",
+        ["Setup.Body"] = "FileTrace wird auf diesem Computer installiert, zusammen mit dem Hintergrunddienst, der Datei- und Ordnerbewegungen aufzeichnet. Windows fragt nach Administratorrechten.",
+        ["Setup.BodyUpdate"] = "FileTrace {0} ist auf diesem Computer installiert. Auf {1} aktualisieren? Der aufgezeichnete Verlauf und die Einstellungen bleiben erhalten. Windows fragt nach Administratorrechten.",
+        ["Setup.Install"] = "Installieren",
+        ["Setup.Update"] = "Aktualisieren",
+        ["Setup.Failed"] = "Die Installation konnte nicht abgeschlossen werden. Details: {0}",
+        ["Setup.ServiceDescription"] = "Zeichnet Datei- und Ordnerbewegungen aus dem NTFS-Änderungsjournal auf. Die Daten bleiben auf diesem Computer.",
+        ["Uninstall.Title"] = "FileTrace deinstallieren",
+        ["Uninstall.Body"] = "FileTrace und sein Hintergrunddienst werden von diesem Computer entfernt. Windows fragt nach Administratorrechten.",
+        ["Uninstall.Ok"] = "Deinstallieren",
+        ["Uninstall.RemoveData"] = "Auch den aufgezeichneten Dateiverlauf und die Einstellungen löschen",
+        ["Uninstall.Failed"] = "Die Deinstallation konnte nicht abgeschlossen werden. Details: {0}",
+        ["Uninstall.Done"] = "FileTrace wurde deinstalliert.",
     };
 
     private static readonly Dictionary<string, string> Fr = new(StringComparer.Ordinal)
@@ -1659,6 +1698,19 @@ public static class Strings
         ["VolumeStatus.NotSupported"] = "Non pris en charge",
         ["VolumeStatus.Starting"] = "Démarrage",
         ["Detail.engine_offline"] = "Le lecteur est connecté, mais les modifications ne sont pas enregistrées car le moteur de suivi ne fonctionne pas.",
+        ["Setup.Title"] = "Installation de FileTrace {0}",
+        ["Setup.Body"] = "FileTrace va être installé sur cet ordinateur, avec le service d’arrière-plan qui enregistre les déplacements de fichiers et de dossiers. Windows demandera l’autorisation d’administrateur.",
+        ["Setup.BodyUpdate"] = "FileTrace {0} est installé sur cet ordinateur. Le mettre à jour vers la version {1} ? L’historique enregistré et les paramètres sont conservés. Windows demandera l’autorisation d’administrateur.",
+        ["Setup.Install"] = "Installer",
+        ["Setup.Update"] = "Mettre à jour",
+        ["Setup.Failed"] = "L’installation n’a pas pu être terminée. Détails : {0}",
+        ["Setup.ServiceDescription"] = "Enregistre les déplacements de fichiers et de dossiers à partir du journal des modifications NTFS. Les données restent sur cet ordinateur.",
+        ["Uninstall.Title"] = "Désinstaller FileTrace",
+        ["Uninstall.Body"] = "FileTrace et son service d’arrière-plan vont être supprimés de cet ordinateur. Windows demandera l’autorisation d’administrateur.",
+        ["Uninstall.Ok"] = "Désinstaller",
+        ["Uninstall.RemoveData"] = "Supprimer aussi l’historique des fichiers et les paramètres enregistrés",
+        ["Uninstall.Failed"] = "La désinstallation n’a pas pu être terminée. Détails : {0}",
+        ["Uninstall.Done"] = "FileTrace a été désinstallé.",
     };
 
     private static readonly Dictionary<string, string> Es = new(StringComparer.Ordinal)
@@ -2068,6 +2120,19 @@ public static class Strings
         ["VolumeStatus.NotSupported"] = "No compatible",
         ["VolumeStatus.Starting"] = "Iniciando",
         ["Detail.engine_offline"] = "La unidad está conectada, pero los cambios no se registran porque el motor de seguimiento no está en marcha.",
+        ["Setup.Title"] = "Instalación de FileTrace {0}",
+        ["Setup.Body"] = "FileTrace se instalará en este equipo, junto con el servicio en segundo plano que registra los movimientos de archivos y carpetas. Windows pedirá permiso de administrador.",
+        ["Setup.BodyUpdate"] = "FileTrace {0} está instalado en este equipo. ¿Actualizarlo a la versión {1}? El historial registrado y la configuración se conservan. Windows pedirá permiso de administrador.",
+        ["Setup.Install"] = "Instalar",
+        ["Setup.Update"] = "Actualizar",
+        ["Setup.Failed"] = "No se pudo completar la instalación. Detalles: {0}",
+        ["Setup.ServiceDescription"] = "Registra los movimientos de archivos y carpetas a partir del diario de cambios NTFS. Los datos permanecen en este equipo.",
+        ["Uninstall.Title"] = "Desinstalar FileTrace",
+        ["Uninstall.Body"] = "FileTrace y su servicio en segundo plano se quitarán de este equipo. Windows pedirá permiso de administrador.",
+        ["Uninstall.Ok"] = "Desinstalar",
+        ["Uninstall.RemoveData"] = "Eliminar también el historial de archivos y la configuración registrados",
+        ["Uninstall.Failed"] = "No se pudo completar la desinstalación. Detalles: {0}",
+        ["Uninstall.Done"] = "FileTrace se ha desinstalado.",
     };
 
     private static readonly Dictionary<string, string> Pt = new(StringComparer.Ordinal)
@@ -2477,6 +2542,19 @@ public static class Strings
         ["VolumeStatus.NotSupported"] = "Sem suporte",
         ["VolumeStatus.Starting"] = "Iniciando",
         ["Detail.engine_offline"] = "A unidade está conectada, mas as alterações não estão sendo registradas porque o mecanismo de acompanhamento não está em execução.",
+        ["Setup.Title"] = "Instalação do FileTrace {0}",
+        ["Setup.Body"] = "O FileTrace será instalado neste computador, junto com o serviço em segundo plano que registra a movimentação de arquivos e pastas. O Windows pedirá permissão de administrador.",
+        ["Setup.BodyUpdate"] = "O FileTrace {0} está instalado neste computador. Atualizar para a versão {1}? O histórico registrado e as configurações são mantidos. O Windows pedirá permissão de administrador.",
+        ["Setup.Install"] = "Instalar",
+        ["Setup.Update"] = "Atualizar",
+        ["Setup.Failed"] = "Não foi possível concluir a instalação. Detalhes: {0}",
+        ["Setup.ServiceDescription"] = "Registra a movimentação de arquivos e pastas a partir do diário de alterações NTFS. Os dados ficam neste computador.",
+        ["Uninstall.Title"] = "Desinstalar o FileTrace",
+        ["Uninstall.Body"] = "O FileTrace e o serviço em segundo plano serão removidos deste computador. O Windows pedirá permissão de administrador.",
+        ["Uninstall.Ok"] = "Desinstalar",
+        ["Uninstall.RemoveData"] = "Excluir também o histórico de arquivos e as configurações registrados",
+        ["Uninstall.Failed"] = "Não foi possível concluir a desinstalação. Detalhes: {0}",
+        ["Uninstall.Done"] = "O FileTrace foi desinstalado.",
     };
 
     private static readonly Dictionary<string, string> Ru = new(StringComparer.Ordinal)
@@ -2886,6 +2964,19 @@ public static class Strings
         ["VolumeStatus.NotSupported"] = "Не поддерживается",
         ["VolumeStatus.Starting"] = "Запуск",
         ["Detail.engine_offline"] = "Диск подключён, но изменения не записываются, потому что механизм отслеживания не запущен.",
+        ["Setup.Title"] = "Установка FileTrace {0}",
+        ["Setup.Body"] = "FileTrace будет установлен на этот компьютер вместе с фоновой службой, которая записывает перемещения файлов и папок. Windows запросит права администратора.",
+        ["Setup.BodyUpdate"] = "На этом компьютере установлен FileTrace {0}. Обновить до версии {1}? Записанная история и настройки сохранятся. Windows запросит права администратора.",
+        ["Setup.Install"] = "Установить",
+        ["Setup.Update"] = "Обновить",
+        ["Setup.Failed"] = "Не удалось завершить установку. Подробности: {0}",
+        ["Setup.ServiceDescription"] = "Записывает перемещения файлов и папок из журнала изменений NTFS. Данные остаются на этом компьютере.",
+        ["Uninstall.Title"] = "Удаление FileTrace",
+        ["Uninstall.Body"] = "FileTrace и его фоновая служба будут удалены с этого компьютера. Windows запросит права администратора.",
+        ["Uninstall.Ok"] = "Удалить",
+        ["Uninstall.RemoveData"] = "Также удалить записанную историю файлов и настройки",
+        ["Uninstall.Failed"] = "Не удалось завершить удаление. Подробности: {0}",
+        ["Uninstall.Done"] = "FileTrace удалён.",
     };
 
     private static readonly Dictionary<string, string> Zh = new(StringComparer.Ordinal)
@@ -3295,6 +3386,19 @@ public static class Strings
         ["VolumeStatus.NotSupported"] = "不支持",
         ["VolumeStatus.Starting"] = "正在启动",
         ["Detail.engine_offline"] = "驱动器已连接，但由于跟踪引擎未运行，目前不会记录更改。",
+        ["Setup.Title"] = "FileTrace {0} 安装",
+        ["Setup.Body"] = "将在此电脑上安装 FileTrace，以及记录文件和文件夹移动的后台服务。Windows 将请求管理员权限。",
+        ["Setup.BodyUpdate"] = "此电脑上已安装 FileTrace {0}。是否更新到 {1}？已记录的历史和设置将保留。Windows 将请求管理员权限。",
+        ["Setup.Install"] = "安装",
+        ["Setup.Update"] = "更新",
+        ["Setup.Failed"] = "无法完成安装。详细信息：{0}",
+        ["Setup.ServiceDescription"] = "从 NTFS 更改日志记录文件和文件夹的移动。数据仅保存在此电脑上。",
+        ["Uninstall.Title"] = "卸载 FileTrace",
+        ["Uninstall.Body"] = "将从此电脑上删除 FileTrace 及其后台服务。Windows 将请求管理员权限。",
+        ["Uninstall.Ok"] = "卸载",
+        ["Uninstall.RemoveData"] = "同时删除已记录的文件历史和设置",
+        ["Uninstall.Failed"] = "无法完成卸载。详细信息：{0}",
+        ["Uninstall.Done"] = "FileTrace 已卸载。",
     };
 
     // Declared last: static fields initialise in textual order.
