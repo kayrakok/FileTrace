@@ -1,3 +1,5 @@
+> QuickFlow artık kendi deposunda: **https://github.com/kayrakok/quickflow** · [⬇ İndir](https://github.com/kayrakok/quickflow/releases/latest)
+
 # QuickFlow
 
 **Tek kutu, sınırsız akış.** QuickFlow, Windows 10/11 için hızlı, yerel ve gizlilik odaklı bir evrensel yardımcıdır.
