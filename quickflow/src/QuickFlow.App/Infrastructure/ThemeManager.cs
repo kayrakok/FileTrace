@@ -41,12 +41,17 @@ public sealed class ThemeManager
         IsDark = dark;
         var dict = new ResourceDictionary { Source = new Uri($"pack://application:,,,/QuickFlow;component/Themes/Colors.{(dark ? "Dark" : "Light")}.xaml") };
         var merged = Application.Current.Resources.MergedDictionaries;
-        if (_current is not null) merged.Remove(_current);
+        // Remove every color dictionary, including the one App.xaml loads at startup: with merged
+        // dictionaries the last one wins, so a leftover dark dictionary would hide the light one.
+        foreach (var old in merged.Where(IsColorDictionary).ToList()) merged.Remove(old);
         merged.Insert(0, dict);
         _current = dict;
         foreach (Window w in Application.Current.Windows) ApplyToWindow(w);
         Changed?.Invoke(this, EventArgs.Empty);
     }
+
+    internal static bool IsColorDictionary(ResourceDictionary d) =>
+        d.Source?.OriginalString.Contains("Themes/Colors.", StringComparison.OrdinalIgnoreCase) == true;
 
     /// <summary>Rounded corners and dark title bar on Windows 11; harmless no-ops on Windows 10.</summary>
     public void ApplyToWindow(Window w)
