@@ -1,0 +1,66 @@
+<Window x:Class="QuickFlow.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:QuickFlow.App.Infrastructure"
+        xmlns:c="clr-namespace:QuickFlow.App.Controls"
+        Title="QuickFlow" Width="1180" Height="780" MinWidth="880" MinHeight="560"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource Bg}" FontFamily="{StaticResource UiFont}"
+        UseLayoutRounding="True" Icon="/Assets/QuickFlow.ico">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="44" ResizeBorderThickness="6" CornerRadius="0" GlassFrameThickness="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+    <Grid x:Name="Frame">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="236"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Navigation -->
+        <Border Background="{DynamicResource Surface}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="14,0,14,14">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Height="44" Margin="4,8,0,14">
+                    <Image Source="/Assets/QuickFlow.png" Width="26" Height="26" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <TextBlock Text="QuickFlow" FontFamily="{StaticResource DisplayFont}" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource Text}" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom">
+                    <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,8"/>
+                    <RadioButton x:Name="NavSettings" Style="{StaticResource NavItem}" c:Ui.Glyph="&#xE713;" Content="{loc:L tool.Settings}" Tag="Settings" Checked="OnNav" GroupName="nav"/>
+                    <Button Style="{StaticResource Btn.Ghost}" Margin="0,6,0,0" HorizontalContentAlignment="Left" c:Ui.Glyph="&#xE721;" Click="OnOpenLauncher">
+                        <TextBlock>
+                            <Run Text="{loc:L studio.openLauncher}"/>
+                            <Run x:Name="HotkeyRun" Foreground="{DynamicResource TextTertiary}"/>
+                        </TextBlock>
+                    </Button>
+                </StackPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="NavPanel" WindowChrome.IsHitTestVisibleInChrome="True">
+                        <RadioButton Style="{StaticResource NavItem}" c:Ui.Glyph="&#xE80F;" Content="{loc:L nav.home}" Tag="Home" Checked="OnNav" GroupName="nav"/>
+                        <TextBlock Text="{loc:L nav.tools}" Style="{StaticResource T.Caption}" Margin="10,14,0,6"/>
+                        <RadioButton Style="{StaticResource NavItem}" c:Ui.Glyph="&#xE77F;" Content="{loc:L tool.Clipboard}" Tag="Clipboard" Checked="OnNav" GroupName="nav"/>
+                        <RadioButton Style="{StaticResource NavItem}" c:Ui.Glyph="&#xE70B;" Content="{loc:L tool.Notes}" Tag="Notes" Checked="OnNav" GroupName="nav"/>
+                        <RadioButton Style="{StaticResource NavItem}" c:Ui.Glyph="&#xE8EF;" Content="{loc:L tool.Calculator}" Tag="Calculator" Checked="OnNav" GroupName="nav"/>
+                        <RadioButton Style="{StaticResource NavItem}" c:Ui.Glyph="&#xE8AB;" Content="{loc:L tool.Converter}" Tag="Converter" Checked="OnNav" GroupName="nav"/>
+                        <RadioButton Style="{StaticResource NavItem}" c:Ui.Glyph="&#xE8D2;" Content="{loc:L tool.TextTools}" Tag="TextTools" Checked="OnNav" GroupName="nav"/>
+                        <RadioButton Style="{StaticResource NavItem}" c:Ui.Glyph="&#xED14;" Content="{loc:L tool.QrStudio}" Tag="QrStudio" Checked="OnNav" GroupName="nav"/>
+                        <RadioButton Style="{StaticResource NavItem}" c:Ui.Glyph="&#xE916;" Content="{loc:L tool.Timer}" Tag="Timer" Checked="OnNav" GroupName="nav"/>
+                        <RadioButton Style="{StaticResource NavItem}" c:Ui.Glyph="&#xE8B7;" Content="{loc:L tool.Files}" Tag="Files" Checked="OnNav" GroupName="nav"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- Content -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="44"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+                <Button Style="{StaticResource Btn.Icon}" Width="46" Height="36" c:Ui.CornerRadius="0" c:Ui.Glyph="&#xE921;" Click="OnMinimize" AutomationProperties.Name="Minimize"/>
+                <Button x:Name="MaxButton" Style="{StaticResource Btn.Icon}" Width="46" Height="36" c:Ui.CornerRadius="0" c:Ui.Glyph="&#xE922;" Click="OnMaximize" AutomationProperties.Name="Maximize"/>
+                <Button x:Name="CloseButton" Style="{StaticResource Btn.Icon}" Width="46" Height="36" c:Ui.CornerRadius="0" c:Ui.Glyph="&#xE8BB;" Click="OnClose" AutomationProperties.Name="Close"/>
+            </StackPanel>
+            <ContentControl x:Name="PageHost" Grid.Row="1" Focusable="False"/>
+        </Grid>
+    </Grid>
+</Window>

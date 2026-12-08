@@ -203,3 +203,46 @@ public class FileInfoAndIndexTests
         Assert.DoesNotContain(shallow.Snapshot, f => f.Name == "main.cs");
     }
 }
+
+public class LnkParserTests
+{
+    /// <summary>Builds a minimal shortcut with only a LinkInfo block (ANSI local base path).</summary>
+    private static byte[] BuildLnk(string target)
+    {
+        var header = new byte[0x4C];
+        BitConverter.GetBytes(0x4C).CopyTo(header, 0);
+        BitConverter.GetBytes(0x2u).CopyTo(header, 0x14); // HasLinkInfo
+        var pathBytes = System.Text.Encoding.Latin1.GetBytes(target + "\0");
+        const int infoHeader = 0x1C;
+        var volume = new byte[0x11]; // tiny VolumeID
+        BitConverter.GetBytes(0x11).CopyTo(volume, 0);
+        var localOffset = infoHeader + volume.Length;
+        var suffixOffset = localOffset + pathBytes.Length;
+        var size = suffixOffset + 1;
+        var info = new byte[size];
+        BitConverter.GetBytes(size).CopyTo(info, 0);
+        BitConverter.GetBytes(infoHeader).CopyTo(info, 4);
+        BitConverter.GetBytes(1).CopyTo(info, 8); // VolumeIDAndLocalBasePath
+        BitConverter.GetBytes(infoHeader).CopyTo(info, 12);
+        BitConverter.GetBytes(localOffset).CopyTo(info, 16);
+        BitConverter.GetBytes(suffixOffset).CopyTo(info, 24);
+        volume.CopyTo(info, infoHeader);
+        pathBytes.CopyTo(info, localOffset);
+        return [.. header, .. info];
+    }
+
+    [Fact]
+    public void ReadsLocalTarget() => Assert.Equal(@"C:\Program Files\App\app.exe", LnkParser.TryGetTarget(BuildLnk(@"C:\Program Files\App\app.exe")));
+
+    [Fact]
+    public void GarbageReturnsNull()
+    {
+        Assert.Null(LnkParser.TryGetTarget([1, 2, 3]));
+        Assert.Null(LnkParser.TryGetTarget(new byte[200]));
+        var noInfo = BuildLnk("x")[..0x4C];
+        BitConverter.GetBytes(0u).CopyTo(noInfo, 0x14);
+        Assert.Null(LnkParser.TryGetTarget(noInfo));
+        var truncated = BuildLnk(@"C:\a.exe")[..0x60];
+        Assert.Null(LnkParser.TryGetTarget(truncated));
+    }
+}
