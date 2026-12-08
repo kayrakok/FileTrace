@@ -1,0 +1,13 @@
+bin/
+obj/
+dist/
+artifacts/
+TestResults/
+*.user
+*.suo
+.vs/
+.vscode/
+*.db
+*.db-wal
+*.db-shm
+build/__pycache__/
