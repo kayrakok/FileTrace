@@ -16,7 +16,9 @@ public partial class ConverterPage : UserControl, IPage, IDisposable
     private readonly AppServices _services;
     private UnitCategory _category = UnitCategory.Length;
     private bool _refreshing;
-    private bool _suppress;
+    // True until construction finishes: XAML initial values (Text="1", Text="100") raise change events
+    // inside InitializeComponent, before the combo boxes declared after them exist.
+    private bool _suppress = true;
 
     public sealed record UnitOption(UnitDef Unit, string Label);
     public sealed record CurrencyOption(string Code, string Label);
@@ -36,7 +38,6 @@ public partial class ConverterPage : UserControl, IPage, IDisposable
         var currencies = CurrencyCatalog.All.Select(c => new CurrencyOption(c.Code, $"{c.Code} · {(tr ? c.NameTr : c.NameEn)}")).ToList();
         FromCur.ItemsSource = currencies;
         ToCur.ItemsSource = currencies;
-        _suppress = true;
         FromCur.SelectedItem = currencies.FirstOrDefault(c => c.Code == "USD");
         ToCur.SelectedItem = currencies.FirstOrDefault(c => c.Code == _services.Settings.DefaultCurrency && c.Code != "USD") ?? currencies.FirstOrDefault(c => c.Code == "EUR");
         _suppress = false;
@@ -101,7 +102,7 @@ public partial class ConverterPage : UserControl, IPage, IDisposable
 
     private void UpdateUnits()
     {
-        if (_suppress || FromUnit.SelectedItem is not UnitOption from || ToUnit.SelectedItem is not UnitOption to) return;
+        if (_suppress || FromUnit?.SelectedItem is not UnitOption from || ToUnit.SelectedItem is not UnitOption to) return;
         var lang = L.Current;
         var tr = lang == AppLanguage.Turkish;
         if (!NumberFormat.TryParseFlexible(UnitValue.Text, out var v))

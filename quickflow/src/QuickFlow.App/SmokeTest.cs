@@ -38,7 +38,7 @@ public static class SmokeTest
             }
             catch (Exception ex)
             {
-                steps.Add(new Step(name, false, sw.Elapsed.TotalMilliseconds, ex.GetType().Name + ": " + ex.Message));
+                steps.Add(new Step(name, false, sw.Elapsed.TotalMilliseconds, ex.GetType().Name + ": " + ex.Message + " @ " + FirstFrames(ex)));
             }
         }
         static void Check(bool condition, string message)
@@ -251,5 +251,13 @@ public static class SmokeTest
         }
         foreach (var s in steps) Log.Info($"SMOKE {(s.Passed ? "PASS" : "FAIL")} {s.Name} ({s.Milliseconds:F0} ms) {s.Detail}");
         ((App)Application.Current).Quit(passed ? 0 : 1);
+    }
+
+    /// <summary>The innermost exception's top QuickFlow stack frames, so a CI failure points at the source line.</summary>
+    private static string FirstFrames(Exception ex)
+    {
+        while (ex.InnerException is not null) ex = ex.InnerException;
+        var lines = (ex.StackTrace ?? "").Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        return string.Join(" | ", lines.Where(l => l.Contains("QuickFlow", StringComparison.Ordinal)).Take(3));
     }
 }
