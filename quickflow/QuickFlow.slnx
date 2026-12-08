@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/QuickFlow.Core/QuickFlow.Core.csproj" />
+    <Project Path="src/QuickFlow.Data/QuickFlow.Data.csproj" />
+    <Project Path="src/QuickFlow.App/QuickFlow.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/QuickFlow.Tests/QuickFlow.Tests.csproj" />
+    <Project Path="tests/QuickFlow.WindowsTests/QuickFlow.WindowsTests.csproj" />
+  </Folder>
+</Solution>
