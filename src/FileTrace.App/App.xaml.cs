@@ -33,7 +33,14 @@ public partial class App : Application
         // Installer helpers: run as the signed-in user, change the per-user autostart entry and exit.
         if (args.Contains("--enable-autostart") || args.Contains("--disable-autostart"))
         {
-            try { Autostart.Set(args.Contains("--enable-autostart")); } catch { }
+            try
+            {
+                Autostart.Set(args.Contains("--enable-autostart"));
+                var ui = UiSettings.Load();
+                ui.AutostartChosen = true;
+                ui.Save();
+            }
+            catch { }
             Shutdown();
             return;
         }
@@ -111,6 +118,12 @@ public partial class App : Application
         {
             await CaptureScreenshots(vm, screenshots);
             return;
+        }
+
+        // Start with Windows in the background (tray only, no window) unless the user turned it off.
+        if (!Env.IsPortable)
+        {
+            try { Autostart.EnsureOnStartup(Ui); } catch (Exception ex) { Env.Log?.Error("Autostart.", ex); }
         }
 
         _tray = new TrayIcon(ShowMainWindow, () => { ShowMainWindow(); _ = vm.Navigate("Find"); }, ExitApplication);

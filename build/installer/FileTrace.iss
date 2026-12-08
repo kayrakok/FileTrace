@@ -108,6 +108,8 @@ Name: "{autodesktop}\FileTrace"; Filename: "{app}\FileTrace.exe"; Tasks: desktop
 ; Background service (LocalSystem) that reads the NTFS change journal. Registered through the SCM API.
 Filename: "{app}\FileTrace.Service.exe"; Parameters: "--install --description ""{cm:ServiceDesc}"""; StatusMsg: "{cm:InstallingService}"; Flags: runhidden waituntilterminated
 Filename: "{app}\FileTrace.exe"; Parameters: "--enable-autostart"; Tasks: autostart; Flags: runasoriginaluser runhidden waituntilterminated
+; Unticked: record the choice so the app does not turn autostart on by itself at its first start.
+Filename: "{app}\FileTrace.exe"; Parameters: "--disable-autostart"; Tasks: not autostart; Flags: runasoriginaluser runhidden waituntilterminated
 Filename: "{app}\FileTrace.exe"; Description: "{cm:Launch}"; Flags: postinstall nowait skipifsilent runasoriginaluser
 
 [UninstallRun]

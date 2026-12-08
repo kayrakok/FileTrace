@@ -3,6 +3,14 @@
 Bu projedeki önemli değişiklikler bu dosyada tutulur. Biçim [Keep a Changelog](https://keepachangelog.com/tr/1.1.0/),
 sürümleme [Semantic Versioning](https://semver.org/lang/tr/) kurallarına uyar.
 
+## [1.0.1] - 2026-12-08
+
+### Değişti
+- FileTrace ilk açılışta Windows ile başlamayı kendisi de ayarlar (kurulumda bu seçenek kaldırılmadıysa ya da
+  Ayarlar'dan kapatılmadıysa). Oturum açıldığında pencere göstermeden yalnızca bildirim alanında, arka planda başlar.
+- Uygulama başka bir klasöre taşınır ya da yeniden kurulursa Windows ile başlatma kaydı yeni konuma göre düzeltilir.
+- Kurulumda “Windows ile başlat” işaretli değilse bu tercih kaydedilir; uygulama sonradan kendiliğinden açmaz.
+
 ## [1.0.0] - 2026-12-07
 
 ### Eklendi

@@ -13,6 +13,8 @@ public sealed class UiSettings
     public bool RunInBackground { get; set; } = true;
     public bool Notifications { get; set; } = true;
     public bool FirstRunCompleted { get; set; }
+    /// <summary>Set once autostart was turned on or off (by the installer, the first start or Settings).</summary>
+    public bool AutostartChosen { get; set; }
     public double WindowWidth { get; set; } = 1280;
     public double WindowHeight { get; set; } = 820;
     public bool WindowMaximized { get; set; }

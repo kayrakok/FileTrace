@@ -89,10 +89,31 @@ public static class Autostart
         }
     }
 
+    /// <summary>The Run entry: this exe with --background, so signing in starts FileTrace in the tray without a window.</summary>
+    public static string Command(string exePath) => $"\"{exePath}\" --background";
+
     public static void Set(bool enabled)
     {
         using var k = Registry.CurrentUser.CreateSubKey(RunKey);
-        if (enabled) k.SetValue(ValueName, $"\"{Environment.ProcessPath}\" --background");
+        if (enabled) k.SetValue(ValueName, Command(Environment.ProcessPath!));
         else k.DeleteValue(ValueName, false);
+    }
+
+    /// <summary>
+    /// First start: turns autostart on unless the user already decided (installer task or Settings).
+    /// Later starts: if the entry points to another copy of FileTrace or lacks --background, rewrites it.
+    /// </summary>
+    public static void EnsureOnStartup(UiSettings ui)
+    {
+        if (!ui.AutostartChosen)
+        {
+            Set(true);
+            ui.AutostartChosen = true;
+            ui.Save();
+            return;
+        }
+        using var k = Registry.CurrentUser.OpenSubKey(RunKey);
+        if (k?.GetValue(ValueName) is string current && !string.Equals(current, Command(Environment.ProcessPath!), StringComparison.OrdinalIgnoreCase))
+            Set(true);
     }
 }

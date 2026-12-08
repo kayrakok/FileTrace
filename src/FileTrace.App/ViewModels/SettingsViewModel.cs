@@ -96,7 +96,14 @@ public sealed partial class SettingsViewModel : PageViewModel
         switch (e.PropertyName)
         {
             case nameof(StartWithWindows):
-                try { Autostart.Set(StartWithWindows); Ok(Loc.T("Settings.Saved")); } catch (Exception ex) { Fail(ex); }
+                try
+                {
+                    Autostart.Set(StartWithWindows);
+                    _ui.AutostartChosen = true;
+                    _ui.Save();
+                    Ok(Loc.T("Settings.Saved"));
+                }
+                catch (Exception ex) { Fail(ex); }
                 break;
             case nameof(RunInBackground):
                 _ui.RunInBackground = RunInBackground; _ui.Save(); Ok(Loc.T("Settings.Saved"));
