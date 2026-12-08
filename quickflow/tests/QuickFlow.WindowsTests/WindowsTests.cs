@@ -83,7 +83,8 @@ public class ClipboardMonitorTests
         using var monitor = new ClipboardMonitor(window, store, () => new ClipboardPolicy());
         monitor.Start();
 
-        var marker = "qf-wintest-" + Guid.NewGuid().ToString("N")[..8];
+        var marker = "QuickFlow test " + Guid.NewGuid().ToString("N")[..8];
+        Assert.Equal(SensitiveKind.None, SensitiveContentDetector.Detect(marker));
         Clipboard.SetDataObject(marker, true);
         Assert.True(await Sta.Until(() => store.Query(marker, null, false, 5).Count == 1), "plain text was not captured");
 
@@ -92,13 +93,14 @@ public class ClipboardMonitorTests
         Assert.Empty(store.Query("4111", null, false, 5));
         Assert.Equal(ClipDecision.Sensitive, monitor.LastDecision);
 
-        var secret = "qf-private-" + Guid.NewGuid().ToString("N")[..8];
+        var secret = "QuickFlow private " + Guid.NewGuid().ToString("N")[..8];
         var data = new DataObject();
         data.SetText(secret);
         data.SetData("ExcludeClipboardContentFromMonitorProcessing", new System.IO.MemoryStream([1, 0, 0, 0]));
         Clipboard.SetDataObject(data, true);
         await Sta.Pump(700);
         Assert.Empty(store.Query(secret, null, false, 5));
+        Assert.Equal(ClipDecision.MarkedPrivateBySource, monitor.LastDecision);
     });
 
     [Fact]
@@ -109,7 +111,7 @@ public class ClipboardMonitorTests
         using var window = new MessageWindow();
         using var monitor = new ClipboardMonitor(window, store, () => new ClipboardPolicy { Enabled = false });
         monitor.Start();
-        var marker = "qf-off-" + Guid.NewGuid().ToString("N")[..8];
+        var marker = "QuickFlow off " + Guid.NewGuid().ToString("N")[..8];
         Clipboard.SetDataObject(marker, true);
         await Sta.Pump(700);
         Assert.Equal(0, store.Count());
@@ -124,7 +126,7 @@ public class ClipboardMonitorTests
         using var monitor = new ClipboardMonitor(window, store, () => new ClipboardPolicy());
         monitor.Start();
         monitor.IgnoreNextChange();
-        Clipboard.SetDataObject("qf-own-" + Guid.NewGuid().ToString("N")[..8], true);
+        Clipboard.SetDataObject("QuickFlow own " + Guid.NewGuid().ToString("N")[..8], true);
         await Sta.Pump(500);
         Assert.Equal(0, store.Count());
     });
@@ -267,7 +269,10 @@ public class UiHelpersTests
     [Fact]
     public void ColorDictionaryDetection()
     {
-        Assert.True(ThemeManager.IsColorDictionary(new ResourceDictionary { Source = new Uri("pack://application:,,,/QuickFlow;component/Themes/Colors.Light.xaml") }));
+        Assert.True(ThemeManager.IsColorSource(new Uri("/QuickFlow;component/Themes/Colors.Light.xaml", UriKind.Relative)));
+        Assert.True(ThemeManager.IsColorSource(new Uri("Themes/Colors.Dark.xaml", UriKind.Relative)));
+        Assert.False(ThemeManager.IsColorSource(new Uri("/QuickFlow;component/Themes/Controls.xaml", UriKind.Relative)));
+        Assert.False(ThemeManager.IsColorSource(null));
         Assert.False(ThemeManager.IsColorDictionary(new ResourceDictionary()));
     }
 

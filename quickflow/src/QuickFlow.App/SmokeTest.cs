@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Threading;
 using QuickFlow.App.Infrastructure;
 using QuickFlow.App.Views;
+using QuickFlow.Core.Clipboard;
 using QuickFlow.Core.Commands;
 using QuickFlow.Core.Localization;
 using QuickFlow.Core.Settings;
@@ -162,7 +163,7 @@ public static class SmokeTest
 
         await Run("clipboard capture", async () =>
         {
-            var marker = "quickflow-smoke-" + Guid.NewGuid().ToString("N")[..8];
+            var marker = "QuickFlow smoke " + Guid.NewGuid().ToString("N")[..8];
             Clipboard.SetDataObject(marker, true);
             Check(await Until(() => services.Clipboard.Query(marker, null, false, 5).Count > 0, 4000), "text not captured");
             return marker;
@@ -179,14 +180,15 @@ public static class SmokeTest
 
         await Run("clipboard respects private format", async () =>
         {
-            var marker = "quickflow-private-" + Guid.NewGuid().ToString("N")[..8];
+            var marker = "QuickFlow private " + Guid.NewGuid().ToString("N")[..8];
             var data = new DataObject();
             data.SetText(marker);
             data.SetData("ExcludeClipboardContentFromMonitorProcessing", new MemoryStream([1, 0, 0, 0]));
             Clipboard.SetDataObject(data, true);
             await Wait(800);
             Check(services.Clipboard.Query(marker, null, false, 5).Count == 0, "private content was stored");
-            return null;
+            Check(services.ClipboardMonitor?.LastDecision == ClipDecision.MarkedPrivateBySource, "private format not recognized");
+            return services.ClipboardMonitor?.LastDecision?.ToString();
         });
 
         await Run("note create", () =>

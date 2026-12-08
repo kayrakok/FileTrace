@@ -50,8 +50,10 @@ public sealed class ThemeManager
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    internal static bool IsColorDictionary(ResourceDictionary d) =>
-        d.Source?.OriginalString.Contains("Themes/Colors.", StringComparison.OrdinalIgnoreCase) == true;
+    internal static bool IsColorDictionary(ResourceDictionary d) => IsColorSource(d.Source);
+
+    internal static bool IsColorSource(Uri? source) =>
+        source?.OriginalString.Contains("Themes/Colors.", StringComparison.OrdinalIgnoreCase) == true;
 
     /// <summary>Rounded corners and dark title bar on Windows 11; harmless no-ops on Windows 10.</summary>
     public void ApplyToWindow(Window w)
