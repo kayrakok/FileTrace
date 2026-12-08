@@ -53,13 +53,13 @@ public static partial class DateCalculator
     [GeneratedRegex(@"^(?<a>.+?)\s*(?<op>[+-])\s*(?<n>\d+)\s*(?<unit>[\p{L}]+)$", RegexOptions.IgnoreCase)]
     private static partial Regex OffsetRx();
 
-    [GeneratedRegex(@"^(?<a>\S+)\s+-\s+(?<b>\S+)$")]
+    [GeneratedRegex(@"^(?<a>\S+)\s+(?<op>-|–|to|until|→|ile)\s+(?<b>\S+?)(\s+aras[ıi](\s+kaç\s+gün)?)?$", RegexOptions.IgnoreCase)]
     private static partial Regex DiffRx();
 
     [GeneratedRegex(@"^(days?\s+(until|till|to)|until|gün\s+kaldı|kaç\s+gün\s+kaldı)\s+(?<d>.+)$", RegexOptions.IgnoreCase)]
     private static partial Regex UntilRx();
 
-    [GeneratedRegex(@"^(?<d>\S+?)('?[ea]|'?[ya][ea])?\s+(kaç\s+gün(\s+kaldı)?|ne\s+kadar\s+kaldı)$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex(@"^(?<d>\S+?)('?[yn]?[ea])?\s+(kaç\s+gün(\s+kaldı|\s+var)?|ne\s+kadar\s+kaldı)$", RegexOptions.IgnoreCase)]
     private static partial Regex UntilTrRx();
 
     [GeneratedRegex(@"^(age|yaş|yas|since|days\s+since)\s+(?<d>.+)$", RegexOptions.IgnoreCase)]
@@ -71,6 +71,20 @@ public static partial class DateCalculator
         if (TodayWords.Contains(t)) { date = today; return true; }
         if (TomorrowWords.Contains(t)) { date = today.AddDays(1); return true; }
         if (YesterdayWords.Contains(t)) { date = today.AddDays(-1); return true; }
+        // Named days: the next occurrence (today counts).
+        (int Month, int Day)? named = t switch
+        {
+            "yılbaşı" or "yilbasi" or "yeniyıl" or "new year" or "newyear" or "new year's day" => (1, 1),
+            "noel" or "christmas" or "xmas" => (12, 25),
+            "sevgililer günü" or "valentine" or "valentines" or "valentine's day" => (2, 14),
+            _ => null,
+        };
+        if (named is { } nd)
+        {
+            var candidate = new DateOnly(today.Year, nd.Month, nd.Day);
+            date = candidate < today ? candidate.AddYears(1) : candidate;
+            return true;
+        }
         return DateOnly.TryParseExact(text.Trim(), DateFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
     }
 
@@ -116,7 +130,11 @@ public static partial class DateCalculator
         m = DiffRx().Match(q);
         if (m.Success && (IsDateToken(m.Groups["a"].Value) || IsDateToken(m.Groups["b"].Value))
             && TryParseDate(m.Groups["a"].Value, today, out var d1) && TryParseDate(m.Groups["b"].Value, today, out var d2))
-            return new DateQueryResult(DateQueryKind.Difference, d2, d1, d1.DayNumber - d2.DayNumber);
+        {
+            // "a - b" is a subtraction (a − b days); "a to b" counts from a to b. Shown earliest → latest.
+            var days = m.Groups["op"].Value is "-" or "–" ? d1.DayNumber - d2.DayNumber : d2.DayNumber - d1.DayNumber;
+            return new DateQueryResult(DateQueryKind.Difference, d1 < d2 ? d1 : d2, d1 < d2 ? d2 : d1, days);
+        }
 
         return null;
     }

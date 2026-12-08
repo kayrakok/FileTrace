@@ -56,8 +56,10 @@ public sealed partial class CurrencyProvider(CurrencyService service) : ICommand
     public IEnumerable<SearchResult> Query(QueryContext ctx)
     {
         var text = ctx.Text;
+        var forced = false;
         if (ctx.TryKeyword(["kur", "döviz", "doviz", "currency", "fx"], out var rest))
         {
+            forced = true;
             text = rest;
             if (text.Length == 0)
             {
@@ -75,8 +77,8 @@ public sealed partial class CurrencyProvider(CurrencyService service) : ICommand
         var toText = m.Groups["to"].Success ? m.Groups["to"].Value : null;
         var to = toText is null ? null : CurrencyCatalog.Find(toText);
         if (toText is not null && to is null) yield break;
-        // "usd" alone is too ambiguous unless an amount or target is present.
-        if (!hasAmount && to is null) yield break;
+        // "usd" alone is too ambiguous unless an amount, a target or the keyword ("kur usd") is present.
+        if (!hasAmount && to is null && !forced) yield break;
         var amount = 1m;
         if (hasAmount)
         {

@@ -1,0 +1,91 @@
+name: QuickFlow
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['quickflow/**', '.github/workflows/quickflow.yml']
+    tags: ['quickflow-v*']
+  pull_request:
+    paths: ['quickflow/**', '.github/workflows/quickflow.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: quickflow
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: quickflow/global.json
+
+      - name: Version
+        id: ver
+        run: |
+          $v = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version
+          if ('${{ github.ref_type }}' -eq 'tag') { $v = '${{ github.ref_name }}'.Replace('quickflow-v', '') }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Install NSIS
+        run: choco install nsis -y --no-progress
+
+      - name: Test, publish and package
+        run: |
+          $env:PATH = "C:\Program Files (x86)\NSIS;$env:PATH"
+          ./build/build.ps1 -Version ${{ steps.ver.outputs.version }}
+
+      - name: Smoke test (real UI, isolated data folder)
+        run: |
+          $exe = "dist/QuickFlow-${{ steps.ver.outputs.version }}-win-x64/QuickFlow.exe"
+          $dir = Join-Path $env:RUNNER_TEMP 'qf-smoke'
+          $p = Start-Process $exe -ArgumentList '--smoke-test', $dir -PassThru
+          if (-not $p.WaitForExit(180000)) { $p.Kill(); throw 'Smoke test timed out' }
+          Get-Content (Join-Path $dir 'smoke-result.json')
+          if ($p.ExitCode -ne 0) { throw "Smoke test failed ($($p.ExitCode))" }
+
+      - name: Installer silent install / uninstall
+        run: |
+          $v = '${{ steps.ver.outputs.version }}'
+          $setup = Resolve-Path "dist/QuickFlow-$v-Setup-x64.exe"
+          Start-Process $setup -ArgumentList '/S', '/AUTOSTART=0' -Wait
+          $target = Join-Path $env:LOCALAPPDATA 'Programs\QuickFlow'
+          if (-not (Test-Path "$target\QuickFlow.exe")) { throw 'Install failed' }
+          Start-Process "$target\Uninstall.exe" -ArgumentList '/S', "_?=$target" -Wait
+          if (Test-Path "$target\QuickFlow.exe") { throw 'Uninstall failed' }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QuickFlow-${{ steps.ver.outputs.version }}
+          path: |
+            quickflow/dist/*.zip
+            quickflow/dist/*.exe
+            quickflow/dist/SHA256SUMS.txt
+
+  release:
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'quickflow-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >
+          gh release create "${{ github.ref_name }}" out/* --repo "${{ github.repository }}"
+          --draft --title "QuickFlow ${{ github.ref_name }}" --notes "Bkz. / See quickflow/CHANGELOG.md"

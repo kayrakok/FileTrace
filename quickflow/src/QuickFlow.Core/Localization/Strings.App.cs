@@ -373,7 +373,7 @@ public static partial class Strings
         A(t, "set.rebuild", "Yeniden tara", "Rescan");
 
         A(t, "set.favorites", "Favoriler", "Favorites");
-        A(t, "set.favoritesDesc", "Başlatıcı boşken gösterilen araçlar (Alt+1…9 ile açılır).", "Tools shown when the launcher is empty (open them with Alt+1…9).");
+        A(t, "set.favoritesDesc", "Başlatıcı boşken gösterilen araçlar.", "Tools shown when the launcher is empty.");
 
         A(t, "set.commands", "Komutlar ve takma adlar", "Commands & aliases");
         A(t, "set.customDesc", "Kendi anahtar kelimenizle dosya, klasör, program veya web adresi açın. Web adresinde {query} yazdıklarınızla değiştirilir (ör. gh → https://github.com/search?q={query}).", "Open a file, folder, program or web address with your own keyword. In a web address {query} is replaced with what you type (e.g. gh → https://github.com/search?q={query}).");
