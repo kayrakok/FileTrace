@@ -1,3 +1,5 @@
+> QuickFlow now lives in its own repository: **https://github.com/kayrakok/quickflow** · [⬇ Download](https://github.com/kayrakok/quickflow/releases/latest)
+
 # QuickFlow
 
 **One box, endless flow.** QuickFlow is a fast, local, privacy-first universal helper for Windows 10/11.
