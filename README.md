@@ -3,7 +3,7 @@
 > | Uygulama | Ne yapar | İndir |
 > |---|---|---|
 > | **[QuickFlow](https://github.com/kayrakok/quickflow)** | `Alt+Space` evrensel başlatıcı: uygulama ve dosya arama, hesap makinesi, birim ve döviz çevirici, pano geçmişi, notlar, zamanlayıcı, QR kod | **[⬇ QuickFlow](https://github.com/kayrakok/quickflow/releases/latest)** |
-> | **FileTrace** (bu sayfa) | Dosya hareket geçmişi: kaybolan dosyayı eski adıyla veya klasörüyle bulun | **[⬇ FileTrace](https://github.com/kayrakok/kayrakok/releases/latest)** |
+> | **[FileTrace](https://github.com/kayrakok/FileTrace)** (bu sayfa) | Dosya hareket geçmişi: kaybolan dosyayı eski adıyla veya klasörüyle bulun | **[⬇ FileTrace](https://github.com/kayrakok/FileTrace/releases/latest)** |
 > | **[ANSWER](https://github.com/kayrakok/ANSWER)** | Belgelerinize Türkçe veya İngilizce soru sorun, kaynaklı cevap alın: PDF, Word, Excel, PowerPoint ve daha fazlası; tamamen yerel | **[⬇ ANSWER](https://github.com/kayrakok/ANSWER/releases/latest)** |
 
 # FileTrace
